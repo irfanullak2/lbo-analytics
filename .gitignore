@@ -53,11 +53,20 @@ build/
 dist/
 *.egg-info/
 
-# Financial data and model artifacts pending publication permission
-/Data/
-/models/
+# Original financial datasets
+/Data/raw/simfin/
 
-# Research notebook pending content review
+# Company datasets - selectively staged
+/Data/raw/companies/*.csv
+
+# Training artifacts
+/Data/processed/*.pt
+/Data/processed/tensor_tickers.csv
+
+# Legacy benchmark model
+/models/ridge_lbo_model.joblib
+
+# Research notebook
 /src/lbo_financial_modeling.ipynb
 
 # Local dependency backup
