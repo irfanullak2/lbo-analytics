@@ -1,0 +1,425 @@
+import streamlit as st
+import pandas as pd
+import numpy as np
+import altair as alt
+from pathlib import Path
+from src.predictor import load_models, compare_models, calculate_lbo_returns
+import torch
+
+st.set_page_config(page_title='LBO Analytics', layout='wide', initial_sidebar_state='expanded')
+st.markdown('''<style>
+.block-container {padding-top: 1.5rem; padding-bottom: 1.5rem; max-width: 1600px;}
+[data-testid="stMetric"] {background: #131B2B; border: 1px solid #293548; border-radius: 10px; padding: 10px;}
+[data-testid="stMetricValue"] {font-size: 1.65rem;}
+</style>''', unsafe_allow_html=True)
+ROOT = Path(__file__).resolve().parent
+BLUE, SLATE, GREEN = '#3B82F6', '#94A3B8', '#10B981'
+
+@st.cache_resource
+def get_models():
+    return load_models()
+
+@st.cache_data
+def get_candidates():
+    return pd.read_csv(ROOT / 'Data/processed/screened_lbo_candidates.csv')
+
+def money(v):
+    return 'N/A' if v is None or not np.isfinite(v) else f'${v:,.2f}M'
+
+def pct(v):
+    return 'N/A' if v is None or not np.isfinite(v) else f'{v:.2%}'
+
+def compact(v, places=1):
+    return 'N/A' if v is None or not np.isfinite(v) else f'{v:.{places}f}'.rstrip('0').rstrip('.')
+
+def leverage(v):
+    return 'N/A' if v is None or not np.isfinite(v) else compact(v, 2) + 'x'
+
+def multiple(v):
+    return 'N/A' if v is None or not np.isfinite(v) else f'{v:.2f}x'
+
+def cards(items):
+    for col, (label, value) in zip(st.columns(len(items)), items):
+        col.metric(label, value, border=True)
+
+def valid(r):
+    return (not r['Warnings'] and r['Diagnostics'] is not None
+            and not r['Diagnostics']['Financial_Distress']
+            and r['IRR'] is not None and r['MOIC'] is not None
+            and np.isfinite(r['IRR']) and np.isfinite(r['MOIC']))
+
+def status(r):
+    if r['Diagnostics'] is None:
+        return 'Forecast rejected'
+    if r['Diagnostics']['Financial_Distress']:
+        return 'Financial distress'
+    return 'Passed' if valid(r) else 'Unavailable'
+
+def show_status(r):
+    if valid(r):
+        st.success('Forecast and financial feasibility checks passed.')
+    else:
+        st.error(f'{status(r)} — valuation withheld.')
+        for warning in r['Warnings']:
+            st.caption(warning)
+
+def bars(df, category, value, series=None, order=None):
+    base = alt.Chart(df).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
+        x=alt.X(category+':N', sort=order, title=None, axis=alt.Axis(labelAngle=0)),
+        y=alt.Y(value+':Q', title='USD millions' if value=='Value' else 'Companies', axis=alt.Axis(format=',.2f' if value=='Value' else ',.0f')),
+        tooltip=[alt.Tooltip(c+':Q', format=',.2f' if value != 'Count' else ',.0f') if c == value else alt.Tooltip(c+':N') for c in df.columns])
+    if series:
+        base = base.encode(xOffset=series+':N', color=alt.Color(series+':N', scale=alt.Scale(domain=['Ridge','LSTM'], range=[SLATE,BLUE]), title=None))
+    else:
+        base = base.encode(color=alt.value(BLUE))
+    st.altair_chart(base.properties(height=260), width='stretch')
+
+def lines(df, x, order=None, temporal=False):
+    long = df.melt(id_vars=x, var_name='Metric', value_name='Value')
+    chart = alt.Chart(long).mark_line(point=True).encode(
+        x=alt.X(x+(':T' if temporal else ':N'), sort=order, title=None, axis=alt.Axis(labelAngle=0)),
+        y=alt.Y('Value:Q', title='USD millions', axis=alt.Axis(format=',.2~f')),
+        color=alt.Color('Metric:N', scale=alt.Scale(domain=['Revenue','EBITDA'], range=[BLUE,GREEN]), title=None),
+        tooltip=[x,'Metric',alt.Tooltip('Value:Q',format=',.2f')])
+    st.altair_chart(chart.properties(height=290), width='stretch')
+
+candidates = get_candidates()
+tickers = candidates['Ticker'].unique().tolist()
+with st.sidebar:
+    st.header('Deal configuration')
+    ticker = st.selectbox('Company', tickers, index=tickers.index('VEEV') if 'VEEV' in tickers else 0)
+    st.divider()
+    entry = st.slider('Entry EV / EBITDA', 6.0, 20.0, 10.0, 0.5, format='%gx')
+    debt = st.slider('Debt / EBITDA', 0.0, min(8.0, entry-0.5), 3.0, 0.5, format='%gx')
+    st.caption('Two-year holding period · 25% tax · 5% mandatory annual amortization (engine defaults).')
+
+company = candidates.loc[candidates['Ticker']==ticker].iloc[0]
+ridge_model, lstm_model, engine = get_models()
+results = compare_models(ticker, ridge_model, lstm_model, engine, entry_multiple=entry, debt_multiple=debt)
+lstm, ridge = results['LSTM'], results['Ridge']
+f = lstm['Forecast']; d = lstm['Diagnostics']; ok = valid(lstm)
+history = results['History']
+ev = results['Entry_EBITDA'] * entry
+initial_debt = results['Entry_EBITDA'] * debt
+initial_equity = ev - initial_debt
+repaid = d['Initial_Debt']-d['Remaining_Debt'] if ok else None
+reduction = repaid/d['Initial_Debt'] if ok and d['Initial_Debt']>0 else None
+exit_ev = f['EBITDA'][-1]*f['Exit_Multiple'] if ok else None
+with st.sidebar:
+    st.divider()
+    st.subheader('Financing summary')
+    st.write(f'Interest rate: **{pct(results["Interest_Rate"])}**')
+    st.write(f'LSTM exit multiple: **{leverage(f["Exit_Multiple"])}**')
+    st.write(f'Ridge exit multiple: **{leverage(ridge["Forecast"]["Exit_Multiple"])}**')
+    st.progress(float(debt/entry), text=f'Debt {compact(100*debt/entry, 2)}% · Equity {compact(100*(1-debt/entry), 2)}%')
+    st.caption('Historical financial data')
+
+st.title('LBO Analytics Dashboard')
+st.caption('AI-Powered Leveraged Buyout Analysis')
+overview, screening, forecast, valuation, returns, scenarios, risk, comparison, research = st.tabs(['Overview','Screening','Forecasts','LBO Model','Returns','Scenarios','Risk','Model Comparison','Research'])
+
+with overview:
+    st.subheader(f'Company overview · {ticker}')
+    cards([('LTM Revenue',money(company['LTM_Revenue_M'])),('LTM EBITDA',money(company['LTM_EBITDA_M'])),('Historical EBITDA Margin',f"{compact(company['EBITDA_Margin_Pct'])}%"),('LBO Fit Score',f"{compact(company['LBO_Fit_Score'])}/100")])
+    st.subheader('Investment highlights')
+    st.caption('Primary LSTM model · Two-year projection')
+    cards([('Projected IRR',pct(lstm['IRR']) if ok else 'N/A'),('Projected MOIC',multiple(lstm['MOIC']) if ok else 'N/A'),('Debt Reduction',pct(reduction)),('Financial Checks',status(lstm))])
+    show_status(lstm)
+    st.subheader('Acquisition structure')
+    cards([('Entry Enterprise Value',money(ev)),('Initial Debt',money(initial_debt)),('Initial Equity',money(initial_equity))])
+    st.progress(float(debt/entry), text=f'Debt {compact(100*debt/entry, 2)}% · Equity {compact(100*(1-debt/entry), 2)}%')
+    st.caption(f'{leverage(entry)} entry · {leverage(debt)} debt · {leverage(f["Exit_Multiple"])} LSTM exit')
+
+with screening:
+    st.subheader('Screened LBO candidates')
+    st.caption(f'{len(tickers)} unique companies · Historical screening, not an investment recommendation')
+    with st.expander('Screening filters', expanded=True):
+        query = st.text_input('Filter by ticker', placeholder='e.g. VEEV')
+        a,b,c = st.columns(3)
+        min_ebitda = a.number_input('Minimum EBITDA ($M)', value=0.0, min_value=0.0, format='%.2f')
+        min_score = b.slider('Minimum fit score', 0.0, 100.0, 0.0, 1.0, format='%g')
+        min_conversion = c.number_input('Minimum cash conversion (%)', value=float(candidates['Cash_Conversion_Pct'].min()), format='%.2f')
+        min_growth = st.number_input('Minimum revenue CAGR (%)', value=float(candidates['Rev_CAGR_Pct'].min()), format='%.2f')
+    filtered = candidates.loc[candidates['Ticker'].astype(str).str.contains(query,case=False,regex=False) & candidates['LTM_EBITDA_M'].ge(min_ebitda) & candidates['LBO_Fit_Score'].ge(min_score) & candidates['Cash_Conversion_Pct'].ge(min_conversion) & candidates['Rev_CAGR_Pct'].ge(min_growth)].sort_values('LBO_Fit_Score',ascending=False)
+    cards([('Universe',len(candidates)),('Matching',len(filtered)),('Top match',filtered.iloc[0]['Ticker'] if len(filtered) else 'N/A')])
+    if len(filtered):
+        a,b=st.columns(2)
+        a.altair_chart(alt.Chart(filtered.head(10)).mark_bar(color=BLUE).encode(x=alt.X('LBO_Fit_Score:Q',title='Fit score',axis=alt.Axis(format='.1~f')),y=alt.Y('Ticker:N',sort='-x',title=None),tooltip=['Ticker',alt.Tooltip('LBO_Fit_Score:Q',format='.1~f')]).properties(height=280),width='stretch')
+        b.altair_chart(alt.Chart(filtered).mark_circle(size=75,color=BLUE).encode(x=alt.X('LTM_Revenue_M:Q',title='Revenue ($M)',axis=alt.Axis(format=',.2~f')),y=alt.Y('LBO_Fit_Score:Q',title='Fit score',axis=alt.Axis(format='.1~f')),tooltip=['Ticker',alt.Tooltip('LTM_Revenue_M:Q',format=',.2f'),alt.Tooltip('LBO_Fit_Score:Q',format='.1~f')]).properties(height=280),width='stretch')
+    st.dataframe(filtered,hide_index=True,width='stretch',column_config={c: st.column_config.NumberColumn(format='%g' if c in ['LBO_Fit_Score','EBITDA_Margin_Pct','Cash_Conversion_Pct','Rev_CAGR_Pct'] else '%.2f') for c in filtered.select_dtypes(include='number').columns if c != 'Quarters'})
+    st.download_button('Export screened candidates',filtered.to_csv(index=False), 'screened_candidates.csv','text/csv')
+
+with forecast:
+    st.subheader('Historical financial performance')
+    cards([('Cash Conversion',f"{compact(company['Cash_Conversion_Pct'])}%"),('Revenue CAGR',f"{compact(company['Rev_CAGR_Pct'])}%"),('Margin Volatility',f"{company['Margin_Volatility_Pct']:.2f}%"),('Historical Quarters',str(len(history)))])
+    st.caption(f'{history.index.min():%b %Y} – {history.index.max():%b %Y} · Quarterly financials, USD millions')
+    hist = history[['Revenue','EBITDA']].copy().sort_index().rename_axis('Date').reset_index()
+    lines(hist,'Date',temporal=True)
+    st.subheader('LSTM operating forecast')
+    if d is None: st.warning('Raw forecasts failed plausibility checks; shown for research diagnostics only.')
+    elif not ok: st.warning('Operating forecasts shown for research; acquisition valuation withheld.')
+    last = history.index.max(); y1 = last+pd.DateOffset(years=1); y2=last+pd.DateOffset(years=2)
+    st.caption(f'Year 1: {last+pd.Timedelta(days=1):%b %Y} – {y1:%b %Y} | Year 2: {y1+pd.Timedelta(days=1):%b %Y} – {y2:%b %Y}')
+    table = pd.DataFrame({label:f[key] for label,key in [('Revenue','Revenue'),('EBITDA','EBITDA'),('CapEx','CapEx'),('Change in NWC','Delta_NWC'),('D&A','DA')]},index=['Year 1','Year 2']).T
+    st.dataframe(table,width='stretch',column_config={c: st.column_config.NumberColumn(format='%.2f') for c in table.columns})
+    st.download_button('Export operating forecast',table.to_csv(),f'{ticker}_forecast.csv','text/csv')
+    periods=['Historical LTM','Year 1','Year 2']
+    lines(pd.DataFrame({'Period':periods,'Revenue':[company['LTM_Revenue_M'],*f['Revenue']],'EBITDA':[company['LTM_EBITDA_M'],*f['EBITDA']]}),'Period',periods)
+    margins=[f['EBITDA'][i]/f['Revenue'][i] if f['Revenue'][i]>0 else None for i in range(2)]
+    cards([(f'Year {i+1} EBITDA Margin',pct(m)) for i,m in enumerate(margins)])
+    for i,m in enumerate(margins):
+        if m is not None and m>1: st.warning(f'Year {i+1}: EBITDA margin exceeds 100%.')
+
+with valuation:
+    st.subheader('LSTM valuation and debt schedule summary')
+    show_status(lstm)
+    cards([('Exit Enterprise Value',money(exit_ev)),('Exit Equity Value',money(d['Exit_Equity'] if ok else None)),('Equity Profit / Loss',money(d['Exit_Equity']-initial_equity if ok else None))])
+    cards([('Remaining Debt',money(d['Remaining_Debt'] if ok else None)),('Accumulated Cash',money(d['Accumulated_Cash'] if ok else None)),('Debt Repaid',money(repaid))])
+    if ok:
+        st.caption(f'Year 2 EBITDA {money(f["EBITDA"][-1])} × {leverage(f["Exit_Multiple"])} exit multiple')
+        if reduction is not None: st.progress(float(np.clip(reduction,0,1)),text=f'{pct(reduction)} of initial debt repaid')
+        else: st.caption('No initial debt to repay.')
+        st.subheader('Equity investment growth')
+        bars(pd.DataFrame({'Stage':['Initial equity','Exit equity'],'Value':[initial_equity,d['Exit_Equity']]}),'Stage','Value',order=['Initial equity','Exit equity'])
+    st.subheader('Financial feasibility')
+    if d is None: st.info('Not evaluated because the forecast failed plausibility checks.')
+    else:
+        cards([('Operating Cash Shortfall',money(d['Operating_Shortfall'])),('Missed Mandatory Repayments',money(d['Mandatory_Shortfall']))])
+        if d['Financial_Distress']: st.error('Projected cash flows cannot support the selected deal structure.')
+        else: st.success('No funding shortfalls detected.')
+
+    st.subheader('Annual LBO financial statement')
+    annual = lstm.get('Annual_Schedule')
+    if not annual:
+        st.info('Annual statement unavailable: forecast rejected.')
+    else:
+        if not ok:
+            st.warning('Conditional projections only. Funding shortfalls are unresolved; subsequent balances do not represent a funded deal.')
+        schedule = pd.DataFrame(annual).set_index('Year')
+        fields = {'Revenue':'Revenue','EBITDA':'EBITDA','DA':'D&A','EBIT':'EBIT','Interest_Expense':'Interest expense','EBT':'Earnings before tax','Taxes':'Taxes','Net_Income':'Net income','CapEx':'Capital expenditure','Delta_NWC':'Change in NWC','Free_Cash_Flow':'Free cash flow','Beginning_Debt':'Beginning debt','Mandatory_Required':'Mandatory principal due','Mandatory_Paid':'Mandatory principal paid','Optional_Repayment':'Optional repayment','Ending_Debt':'Ending debt','Beginning_Cash':'Beginning cash','Ending_Cash':'Ending cash','Operating_Shortfall':'Operating shortfall','Mandatory_Shortfall':'Missed principal'}
+        statement = schedule[list(fields)].rename(columns=fields).T
+        st.caption('USD millions. Expenses and repayments shown as positive deductions; negative NWC change releases cash.')
+        display_statement = statement.reset_index().rename(columns={'index':'Financial metric'})
+        subtotal_names = {'EBITDA','EBIT','Net income','Free cash flow','Ending debt','Ending cash'}
+        styled = display_statement.style.apply(lambda row: ['font-weight: bold; background-color: #1D3047' if row.iloc[0] in subtotal_names else '' for _ in row], axis=1).format({c:'{:,.2f}' for c in statement.columns},na_rep='N/A')
+        st.dataframe(styled,hide_index=True,width='stretch',column_config={'Financial metric':st.column_config.TextColumn(width='large')},height=min(800,35*(len(statement)+1)))
+        st.download_button('Export annual financial statement',statement.to_csv(),f'{ticker}_annual_lbo.csv','text/csv')
+        a,b=st.columns(2)
+        with a:
+            st.markdown('**Debt deleveraging**')
+            debt_path=pd.DataFrame({'Period':['Entry']+schedule.index.tolist(),'Debt':[schedule.iloc[0]['Beginning_Debt'],*schedule['Ending_Debt']]})
+            st.altair_chart(alt.Chart(debt_path).mark_line(point=True,color=BLUE).encode(x=alt.X('Period:N',sort=debt_path['Period'].tolist()),y=alt.Y('Debt:Q',title='Debt ($M)',axis=alt.Axis(format=',.2~f')),tooltip=['Period',alt.Tooltip('Debt:Q',format=',.2f')]).properties(height=250),width='stretch')
+        with b:
+            st.markdown('**Annual free cash flow**')
+            flow=schedule.reset_index()
+            st.altair_chart(alt.Chart(flow).mark_bar().encode(x=alt.X('Year:N',sort=None,axis=alt.Axis(labelAngle=0),title=None),y=alt.Y('Free_Cash_Flow:Q',title='Cash flow ($M)',axis=alt.Axis(format=',.2~f')),color=alt.condition('datum.Free_Cash_Flow < 0',alt.value('#EF4444'),alt.value(BLUE)),tooltip=['Year',alt.Tooltip('Free_Cash_Flow:Q',format=',.2f')]).properties(height=250),width='stretch')
+
+# All hypothetical cases use the same validated engine and predictor checks.
+def evaluate(entry_m, exit_m, debt_m, ebitda_shock=0.0, rate_shock=0.0):
+    scenario = dict(f)
+    scenario['EBITDA'] = np.asarray(f['EBITDA'], dtype=float) * (1+ebitda_shock)
+    scenario['Exit_Multiple'] = float(exit_m)
+    inputs = {'entry_ebitda':torch.tensor([results['Entry_EBITDA']],dtype=torch.float32),
+              'interest_rate':torch.tensor([max(0.,results['Interest_Rate']+rate_shock)],dtype=torch.float32)}
+    if not 0 <= debt_m < entry_m or exit_m <= 0:
+        return {'IRR':None,'MOIC':None,'Warnings':['Invalid financing assumptions'],'Diagnostics':None,'Annual_Schedule':None}
+    return calculate_lbo_returns(engine,scenario,inputs,entry_m,debt_m)
+
+with returns:
+    st.subheader('Equity value creation waterfall')
+    if ok:
+        start=float(initial_equity)
+        final_ebitda=float(f['EBITDA'][-1])
+        effects=[('EBITDA change',(final_ebitda-results['Entry_EBITDA'])*entry),('Multiple change',final_ebitda*(float(f['Exit_Multiple'])-entry)),('Debt repayment',float(repaid)),('Retained cash',float(d['Accumulated_Cash']))]
+        raw_exit=start+sum(v for _,v in effects)
+        floor=max(0.,-raw_exit)
+        if floor>0: effects.append(('Equity floor',floor))
+        residual=float(d['Exit_Equity'])-(start+sum(v for _,v in effects))
+        if abs(residual)>0.01: effects.append(('Reconciliation',residual))
+        bridge=[{'Stage':'Entry equity','Start':0.,'End':start,'Change':start,'Type':'Total'}]
+        running=start
+        for label,change in effects:
+            bridge.append({'Stage':label,'Start':running,'End':running+change,'Change':change,'Type':'Increase' if change>=0 else 'Decrease'})
+            running+=change
+        bridge.append({'Stage':'Exit equity','Start':0.,'End':float(d['Exit_Equity']),'Change':float(d['Exit_Equity']),'Type':'Total'})
+        wf=pd.DataFrame(bridge)
+        wf['Top'] = wf[['Start','End']].max(axis=1)
+        wf['Label'] = [f'{v:,.2f}' if t=='Total' else f'{v:+,.2f}' for v,t in zip(wf.Change,wf.Type)]
+        wf['Next'] = wf.Stage.shift(-1)
+        stage_axis = alt.X('Stage:N',sort=wf.Stage.tolist(),axis=alt.Axis(labelAngle=0,labelLimit=150),title=None)
+        base = alt.Chart(wf).encode(x=stage_axis)
+        bars_wf = base.mark_bar(size=42).encode(y=alt.Y('Start:Q',title='Equity value ($M)',axis=alt.Axis(format=',.2~f')),y2='End:Q',color=alt.Color('Type:N',scale=alt.Scale(domain=['Total','Increase','Decrease'],range=[BLUE,GREEN,'#EF4444']),title=None),tooltip=['Stage',alt.Tooltip('Change:Q',format=',.2f'),alt.Tooltip('End:Q',format=',.2f')])
+        connectors = base.transform_filter('isValid(datum.Next)').mark_rule(color=SLATE,strokeDash=[4,3],opacity=.65).encode(x2='Next:N',y='End:Q')
+        labels = base.mark_text(dy=-10,color='#F1F5F9',fontSize=11).encode(y='Top:Q',text='Label:N')
+        st.altair_chart((connectors+bars_wf+labels).properties(height=320),width='stretch')
+        cards([('Entry equity',money(start)),('Exit equity',money(d['Exit_Equity'])),('Equity profit / loss',money(d['Exit_Equity']-start))])
+        st.caption('EBITDA effect uses entry multiple; multiple effect uses exit EBITDA. Debt repayment and retained cash reconcile enterprise value to equity.')
+        with st.expander('Waterfall calculations'):
+            st.dataframe(wf.style.format({'Start':'{:,.2f}','End':'{:,.2f}','Change':'{:,.2f}'}),hide_index=True,width='stretch')
+    else:
+        st.info('Waterfall withheld because valuation checks failed.')
+
+    st.subheader('Investment return targets')
+    target=st.number_input('Target annual IRR (%)',0.,100.,20.,1.,format='%.2f')/100
+    if ok and f['EBITDA'][-1]>0:
+        net_debt=d['Remaining_Debt']-d['Accumulated_Cash']
+        final=float(f['EBITDA'][-1])
+        required=initial_equity*(1+target)**2
+        cards([('Break-even exit multiple',multiple(max(0,(initial_equity+net_debt)/final))),('Target exit multiple',multiple(max(0,(required+net_debt)/final))),('Required exit equity',money(required))])
+        cards([('Maximum entry EV at target',money(initial_debt+d['Exit_Equity']/(1+target)**2)),('IRR vs target',f"{(lstm['IRR']-target)*100:+.2f} pp")])
+        st.caption('Target calculations hold debt, operating forecasts and exit financing balances fixed.')
+    else: st.info('Return targets unavailable for rejected or unfunded forecasts.')
+    st.subheader('Entry / exit multiple sensitivity')
+    st.caption('Initial debt multiple held fixed; each cell is recalculated by the shared engine. N/A means checks failed.')
+    rows=[]
+    for em in [entry+i*.5 for i in range(-2,3)]:
+        for xm in [float(f['Exit_Multiple'])+i*.5 for i in range(-2,3)]:
+            r=evaluate(em,xm,debt)
+            rows.append({'Entry':em,'Exit':xm,'IRR':r['IRR']*100 if valid(r) else None,'Label':pct(r['IRR']) if valid(r) else 'N/A'})
+    sensitivity=pd.DataFrame(rows)
+    base=alt.Chart(sensitivity).encode(x=alt.X('Exit:O',title='Exit multiple',axis=alt.Axis(labelAngle=0,format='.2~f')),y=alt.Y('Entry:O',title='Entry multiple',axis=alt.Axis(format='.2~f')))
+    heat=base.mark_rect().encode(color=alt.condition('isValid(datum.IRR)',alt.Color('IRR:Q',scale=alt.Scale(scheme='redyellowgreen',domainMid=0),title='IRR (%)',legend=alt.Legend(format='.2f')),alt.value('#334155')),tooltip=[alt.Tooltip('Entry:Q',format='.2~f'),alt.Tooltip('Exit:Q',format='.2~f'),'Label'])
+    st.altair_chart((heat+base.mark_text(color='white',fontWeight='bold').encode(text='Label:N')).properties(height=280),width='stretch')
+    st.download_button('Export sensitivity',sensitivity.to_csv(index=False),f'{ticker}_sensitivity.csv','text/csv')
+
+with scenarios:
+    st.subheader('Bull / base / bear stress tests')
+    st.caption('Illustrative shocks to both years of EBITDA; revenue, CapEx, D&A and working capital held fixed. No probabilities assigned.')
+    a,b=st.columns(2)
+    with a:
+        st.markdown('**Bear case**')
+        be=st.slider('EBITDA change (%)',-60.,0.,-20.,1.,format='%.2f',key='bear_e')
+        br=st.slider('Rate increase (pp)',0.,10.,2.,.5,format='%.2f',key='bear_r')
+        bm=st.slider('Exit multiple reduction',0.,5.,1.,.5,format='%g',key='bear_m')
+    with b:
+        st.markdown('**Bull case**')
+        ue=st.slider('EBITDA change (%)',0.,60.,20.,1.,format='%.2f',key='bull_e')
+        ur=st.slider('Rate reduction (pp)',0.,10.,1.,.5,format='%.2f',key='bull_r')
+        um=st.slider('Exit multiple increase',0.,5.,1.,.5,format='%g',key='bull_m')
+    rows=[]
+    for name,e,r,m in [('Bear',be,br,-bm),('Base',0,0,0),('Bull',ue,-ur,um)]:
+        xm=float(f['Exit_Multiple'])+m
+        result=evaluate(entry,xm,debt,e/100,r/100)
+        diag=result['Diagnostics'] or {}
+        rows.append({'Scenario':name,'EBITDA shock (%)':e,'Interest rate (%)':max(0,results['Interest_Rate']+r/100)*100,'Exit multiple':xm,'IRR (%)':result['IRR']*100 if valid(result) else None,'MOIC':result['MOIC'] if valid(result) else None,'Operating shortfall ($M)':diag.get('Operating_Shortfall'),'Mandatory shortfall ($M)':diag.get('Mandatory_Shortfall'),'Status':status(result),'Warnings':'; '.join(result['Warnings'])})
+    frame=pd.DataFrame(rows)
+    cards([(row['Scenario']+' IRR',pct(row['IRR (%)']/100) if pd.notna(row['IRR (%)']) else 'N/A') for row in rows])
+    st.dataframe(frame,hide_index=True,width='stretch',column_config={c: st.column_config.NumberColumn(format='%g' if c in ['EBITDA shock (%)','Exit multiple'] else '%.2f') for c in ['EBITDA shock (%)','Interest rate (%)','Exit multiple','IRR (%)','MOIC','Operating shortfall ($M)','Mandatory shortfall ($M)']})
+    st.altair_chart(alt.Chart(frame.dropna(subset=['IRR (%)'])).mark_bar().encode(x=alt.X('Scenario:N',sort=['Bear','Base','Bull']),y=alt.Y('IRR (%):Q',axis=alt.Axis(format='.2~f')),color=alt.Color('Scenario:N',scale=alt.Scale(domain=['Bear','Base','Bull'],range=['#EF4444',BLUE,GREEN]),legend=None),tooltip=['Scenario',alt.Tooltip('IRR (%):Q',format='.2f')]).properties(height=250),width='stretch')
+    st.download_button('Export scenarios',frame.to_csv(index=False),f'{ticker}_scenarios.csv','text/csv')
+
+    st.divider()
+    st.subheader('Leverage sensitivity')
+    st.caption('Both models use the same entry multiple and interest rate; each retains its own exit multiple and operating forecasts. N/A denotes withheld returns.')
+    lev_rows=[]
+    inputs={'entry_ebitda':torch.tensor([results['Entry_EBITDA']],dtype=torch.float32),'interest_rate':torch.tensor([results['Interest_Rate']],dtype=torch.float32)}
+    for lev in np.arange(0,min(8.,entry-.5)+.01,.5):
+        for name,model_result in [('LSTM',lstm),('Ridge',ridge)]:
+            rr=calculate_lbo_returns(engine,model_result['Forecast'],inputs,entry,float(lev))
+            dd=rr['Diagnostics'] or {}
+            lev_rows.append({'Debt multiple':float(lev),'Model':name,'IRR (%)':rr['IRR']*100 if valid(rr) else None,'MOIC':rr['MOIC'] if valid(rr) else None,'Operating shortfall ($M)':dd.get('Operating_Shortfall'),'Missed principal ($M)':dd.get('Mandatory_Shortfall'),'Status':status(rr)})
+    lev_df=pd.DataFrame(lev_rows)
+    highest=[]
+    for name in ['LSTM','Ridge']:
+        passed=lev_df[(lev_df.Model==name)&(lev_df.Status=='Passed')]
+        highest.append((name+' highest tested feasible leverage',leverage(passed['Debt multiple'].max()) if not passed.empty else 'N/A'))
+    cards(highest)
+    st.caption('Highest passing point on the tested 0.5x grid, not a borrowing recommendation or exact debt capacity.')
+    for metric,col in zip(['IRR (%)','MOIC'],st.columns(2)):
+        with col:
+            chart_data = lev_df.copy()
+            chart_data[metric] = pd.to_numeric(chart_data[metric],errors='coerce')
+            chart_data['Segment'] = chart_data.groupby('Model')[metric].transform(lambda v: v.isna().cumsum())
+            base = alt.Chart(chart_data).encode(x=alt.X('Debt multiple:Q',axis=alt.Axis(format='.1~f')),y=alt.Y(metric+':Q',axis=alt.Axis(format='.2~f')),color=alt.Color('Model:N',scale=alt.Scale(domain=['Ridge','LSTM'],range=[SLATE,BLUE])),tooltip=['Model',alt.Tooltip('Debt multiple:Q',format='.1~f'),alt.Tooltip(metric+':Q',format='.2f'),'Status'])
+            curve = base.mark_line(point=True).encode(detail='Segment:N',order='Debt multiple:Q')
+            selected = alt.Chart(pd.DataFrame({'Selected':[debt]})).mark_rule(color='#F59E0B',strokeDash=[5,4]).encode(x='Selected:Q',tooltip=[alt.Tooltip('Selected:Q',title='Selected leverage',format='.1~f')])
+            st.altair_chart((curve+selected).properties(height=260),width='stretch')
+    st.caption('Dashed amber line: selected debt multiple. Lines stop at failed scenarios.')
+    st.dataframe(lev_df.assign(**{c:lev_df[c].map(lambda v: 'N/A' if pd.isna(v) else f'{v:,.2f}') for c in ['IRR (%)','MOIC','Operating shortfall ($M)','Missed principal ($M)']}),hide_index=True,width='stretch')
+    st.download_button('Export leverage sensitivity',lev_df.to_csv(index=False),f'{ticker}_leverage.csv','text/csv')
+
+with risk:
+    st.subheader('Transaction risk indicators')
+    st.caption('Diagnostic indicators, not a credit rating or probability of default.')
+    cards([('Entry leverage',leverage(debt)),('Forecast / funding checks',status(lstm)),('Exit leverage',multiple(d['Remaining_Debt']/f['EBITDA'][-1]) if ok and f['EBITDA'][-1]>0 else 'N/A')])
+    show_status(lstm)
+    if d is not None:
+        cards([('Operating shortfall',money(d['Operating_Shortfall'])),('Missed principal',money(d['Mandatory_Shortfall']))])
+    st.subheader('Annual credit analysis')
+    if not lstm.get('Annual_Schedule'):
+        st.info('Credit ratios unavailable because forecast checks failed.')
+    else:
+        credit=pd.DataFrame(lstm['Annual_Schedule']).set_index('Year').apply(pd.to_numeric,errors='coerce')
+        if not ok: st.warning('Conditional credit projections for an unfunded or otherwise invalid deal; not a credit rating.')
+        cards([('Minimum DSCR',multiple(credit['DSCR'].min())),('Minimum interest coverage',multiple(credit['Interest_Coverage'].min())),('Final modeled leverage',multiple(credit['Ending_Leverage'].iloc[-1]))])
+        credit_fields={'CFADS':'Cash available for debt service ($M)','Scheduled_Debt_Service':'Scheduled debt service ($M)','DSCR':'DSCR (x)','Interest_Coverage':'Interest coverage (x)','Ending_Leverage':'Ending leverage (x)','Operating_Shortfall':'Operating shortfall ($M)','Mandatory_Shortfall':'Missed principal ($M)'}
+        st.dataframe(credit[list(credit_fields)].rename(columns=credit_fields).T.style.format('{:,.2f}',na_rep='N/A'),width='stretch')
+        for metric,col in zip(['DSCR','Interest_Coverage'],st.columns(2)):
+            with col:
+                st.markdown('**'+('Debt service coverage' if metric=='DSCR' else 'Interest coverage')+'**')
+                credit_plot=credit.reset_index()
+                if credit_plot[metric].notna().any():
+                    base=alt.Chart(credit_plot).encode(x=alt.X('Year:N',sort=None,axis=alt.Axis(labelAngle=0),title=None),y=alt.Y(metric+':Q',title='Coverage (x)',axis=alt.Axis(format='.2~f')))
+                    chart=base.mark_bar(color=BLUE).encode(tooltip=['Year',alt.Tooltip(metric+':Q',format='.2f')])
+                    reference=alt.Chart(pd.DataFrame({'Reference':[1.0]})).mark_rule(color='#F59E0B',strokeDash=[5,4]).encode(y='Reference:Q')
+                    st.altair_chart((chart+reference).properties(height=220),width='stretch')
+                else:
+                    st.info('Coverage ratio unavailable (zero or undefined denominator).')
+        st.caption('Dashed line: 1x coverage reference, not a lender covenant.')
+        if credit['DSCR'].lt(1).any(): st.warning('At least one year has DSCR below 1x; current operating cash flow does not cover scheduled debt service.')
+        st.caption('DSCR = (free cash flow + interest) / (interest + required principal). Interest coverage = EBIT / interest. Ending leverage = ending debt / EBITDA. Undefined ratios are N/A; these are not lender covenant tests.')
+
+
+with comparison:
+    st.subheader('Primary model vs. linear benchmark')
+    rows=[]
+    for name,r in [('LSTM',lstm),('Ridge',ridge)]:
+        rows.append({'Model':name,'IRR':pct(r['IRR']) if valid(r) else 'N/A','MOIC':multiple(r['MOIC']) if valid(r) else 'N/A','Status':status(r)})
+    st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
+    for name,r in [('LSTM',lstm),('Ridge',ridge)]:
+        for warning in r['Warnings']: st.caption(f'{name}: {warning}')
+    st.caption('Raw operating forecasts are shown even when valuation is withheld.')
+    for metric,col in zip(['Revenue','EBITDA'],st.columns(2)):
+        with col:
+            st.subheader(f'{metric} forecast')
+            data=pd.DataFrame({'Year':['Year 1','Year 2'],'Ridge':ridge['Forecast'][metric],'LSTM':f[metric]}).melt(id_vars='Year',var_name='Model',value_name='Value')
+            bars(data,'Year','Value','Model',['Year 1','Year 2'])
+
+    st.divider()
+    st.subheader('Complete operating forecast comparison')
+    comparison_rows=[]
+    for label,key in [('Revenue','Revenue'),('EBITDA','EBITDA'),('CapEx','CapEx'),('Change in NWC','Delta_NWC'),('NWC ratio (%)','NWC_Ratio'),('D&A','DA')]:
+        for i in range(len(f['Revenue'])):
+            scale=100 if key=='NWC_Ratio' else 1
+            lv=float(f[key][i])*scale; rv=float(ridge['Forecast'][key][i])*scale
+            comparison_rows.append({'Metric':label,'Year':f'Year {i+1}','LSTM':lv,'Ridge':rv,'LSTM - Ridge':lv-rv,'Difference (%)':(lv-rv)/abs(rv)*100 if rv!=0 and key!='NWC_Ratio' else None})
+    full=pd.DataFrame(comparison_rows)
+    st.dataframe(full.assign(**{c:full[c].map(lambda v: 'N/A' if pd.isna(v) or not np.isfinite(v) else f'{v:,.2f}') for c in ['LSTM','Ridge','LSTM - Ridge','Difference (%)']}),hide_index=True,width='stretch')
+    st.caption('USD millions except NWC ratio, whose absolute difference is in percentage points. Relative differences use absolute Ridge values; undefined differences are N/A. Differences are not forecast errors.')
+    metric_choice=st.selectbox('Compare forecast variable',full.Metric.unique(),key='compare_all_metrics')
+    plot=full[full.Metric==metric_choice].melt(id_vars='Year',value_vars=['LSTM','Ridge'],var_name='Model',value_name='Value')
+    st.altair_chart(alt.Chart(plot).mark_bar().encode(x=alt.X('Year:N',sort=None,axis=alt.Axis(labelAngle=0),title=None),xOffset='Model:N',y=alt.Y('Value:Q',title='Percent' if metric_choice=='NWC ratio (%)' else 'USD millions',axis=alt.Axis(format=',.2~f')),color=alt.Color('Model:N',scale=alt.Scale(domain=['Ridge','LSTM'],range=[SLATE,BLUE])),tooltip=['Year','Model',alt.Tooltip('Value:Q',format=',.2f')]).properties(height=260),width='stretch')
+    st.download_button('Export complete model comparison',full.to_csv(index=False),f'{ticker}_model_comparison.csv','text/csv')
+
+with research:
+    st.subheader('Historical validation performance')
+    st.caption('293 historical validation samples · Mean absolute error (lower is better)')
+    validation=pd.DataFrame({'Metric':['Revenue','EBITDA','CapEx','NWC Ratio','D&A'],'Ridge':[2614.61,780.70,223.77,.07218,84.86],'LSTM':[1739.48,610.08,482.99,.10113,364.43]})
+    st.dataframe(validation.style.highlight_min(subset=['Ridge','LSTM'],axis=1,color='#166534').format({'Ridge':'{:,.2f}','LSTM':'{:,.2f}'}),hide_index=True,width='stretch')
+    st.write('LSTM has lower validation MAE for revenue and EBITDA; Ridge has lower MAE for CapEx, NWC ratio and D&A.')
+    st.subheader('Model valuation coverage')
+    st.caption('Fixed historical benchmark · 132 candidates · 10x entry · 3x debt · 2 years. Independent of sidebar settings.')
+    cards([('Ridge Coverage','97.73%'),('LSTM Coverage','22.73%')])
+    coverage=pd.DataFrame({'Outcome':['Valid','Rejected','Distress'],'Ridge':[129,1,2],'LSTM':[30,6,96]})
+    bars(coverage.melt(id_vars='Outcome',var_name='Model',value_name='Count'),'Outcome','Count','Model',['Valid','Rejected','Distress'])
+    st.caption('Coverage measures acceptance by the implemented checks, not valuation accuracy.')
+    with st.expander('Methodology and research limitations'):
+        st.markdown('''- Historical financial data, not live market data.
+- LSTM includes macroeconomic features; Ridge uses financial features only. Architectural comparisons are therefore limited.
+- LSTM valuation coverage is limited; the causes require further investigation.
+- Financial distress refers to the hypothetical acquisition, not the actual company.
+- Financing, taxation and exit assumptions are simplified.
+- Historical validation errors and projected returns do not guarantee future performance.''')
+
+st.caption('All financial amounts in USD millions unless otherwise stated.')
+

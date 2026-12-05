@@ -1,0 +1,64 @@
+# Virtual environments
+.venv/
+.venv_test/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE settings
+.vscode/
+.idea/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Backup application files
+app_original.py
+app_v1.py
+app_v3_backup.py
+app_advanced.py
+app_final_polished.py
+app_upgraded.py
+app_two_decimals.py
+app_refined_format.py
+
+# Backup financial engines
+src/lbo_engine_original.py
+src/lbo_engine_v2.py
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# Financial data and model artifacts pending publication permission
+/Data/
+/models/
+
+# Research notebook pending content review
+/src/lbo_financial_modeling.ipynb
+
+# Local dependency backup
+requirements_local.txt
