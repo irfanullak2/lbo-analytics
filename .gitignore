@@ -56,9 +56,6 @@ dist/
 # Original financial datasets
 /Data/raw/simfin/
 
-# Company datasets - selectively staged
-/Data/raw/companies/*.csv
-
 # Training artifacts
 /Data/processed/*.pt
 /Data/processed/tensor_tickers.csv
