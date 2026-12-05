@@ -23,6 +23,32 @@ def get_models():
 def get_candidates():
     return pd.read_csv(ROOT / 'Data/processed/screened_lbo_candidates.csv')
 
+@st.cache_data
+def get_universe():
+    eligible = pd.read_csv(ROOT / 'Data/processed/eligible_companies.csv', dtype={'Ticker': str})
+    rejected = pd.read_csv(ROOT / 'Data/processed/rejected_companies.csv', dtype={'Ticker': str})
+    return eligible, rejected
+
+def percent_points(v, places=1):
+    return 'N/A' if v is None or not np.isfinite(v) else compact(v, places) + '%'
+
+def additional_metrics(history):
+    h = history.sort_index()
+    recent = h.tail(4)
+    revenue = float(recent['Revenue'].sum())
+    ebitda = float(recent['EBITDA'].sum())
+    # Use only consecutive calendar quarters for annual comparisons.
+    quarters = h.index.to_period('Q').asi8
+    consecutive = len(quarters) >= 8 and np.all(np.diff(quarters) == 1)
+    first = float(h.head(4)['Revenue'].sum())
+    years = (len(h)-4)/4
+    cagr = ((revenue/first)**(1/years)-1)*100 if consecutive and first>0 and revenue>0 and years>0 else np.nan
+    margins = h.loc[h['Revenue']>0, 'EBITDA'] / h.loc[h['Revenue']>0, 'Revenue'] * 100
+    return {'LTM_Revenue_M': revenue, 'LTM_EBITDA_M': ebitda,
+            'EBITDA_Margin_Pct': ebitda/revenue*100 if revenue>0 else np.nan,
+            'LBO_Fit_Score': np.nan, 'Cash_Conversion_Pct': np.nan,
+            'Rev_CAGR_Pct': cagr, 'Margin_Volatility_Pct': float(margins.std(ddof=0)) if len(margins)>1 else np.nan}
+
 def money(v):
     return 'N/A' if v is None or not np.isfinite(v) else f'${v:,.2f}M'
 
@@ -84,21 +110,34 @@ def lines(df, x, order=None, temporal=False):
     st.altair_chart(chart.properties(height=290), width='stretch')
 
 candidates = get_candidates()
-tickers = candidates['Ticker'].unique().tolist()
+eligible, rejected = get_universe()
+screened_tickers = set(candidates['Ticker'].astype(str))
+all_tickers = sorted(eligible['Ticker'].unique().tolist())
+screened_eligible = [t for t in all_tickers if t in screened_tickers]
+additional_tickers = [t for t in all_tickers if t not in screened_tickers]
+universes = {f'All eligible companies ({len(all_tickers)})': all_tickers,
+             f'Screened LBO candidates ({len(screened_eligible)})': screened_eligible,
+             f'Additional eligible companies ({len(additional_tickers)})': additional_tickers}
 with st.sidebar:
     st.header('Deal configuration')
-    ticker = st.selectbox('Company', tickers, index=tickers.index('VEEV') if 'VEEV' in tickers else 0)
+    universe = st.selectbox('Company universe', list(universes))
+    tickers = universes[universe]
+    if not tickers:
+        st.info('No eligible companies in this universe.')
+        st.stop()
+    ticker = st.selectbox('Company', tickers, index=tickers.index('VEEV') if 'VEEV' in tickers else 0, key=f'company_{universe}')
     st.divider()
     entry = st.slider('Entry EV / EBITDA', 6.0, 20.0, 10.0, 0.5, format='%gx')
     debt = st.slider('Debt / EBITDA', 0.0, min(8.0, entry-0.5), 3.0, 0.5, format='%gx')
     st.caption('Two-year holding period · 25% tax · 5% mandatory annual amortization (engine defaults).')
 
-company = candidates.loc[candidates['Ticker']==ticker].iloc[0]
 ridge_model, lstm_model, engine = get_models()
 results = compare_models(ticker, ridge_model, lstm_model, engine, entry_multiple=entry, debt_multiple=debt)
 lstm, ridge = results['LSTM'], results['Ridge']
 f = lstm['Forecast']; d = lstm['Diagnostics']; ok = valid(lstm)
 history = results['History']
+is_screened = ticker in screened_tickers
+company = candidates.loc[candidates['Ticker'].astype(str)==ticker].iloc[0] if is_screened else additional_metrics(history)
 ev = results['Entry_EBITDA'] * entry
 initial_debt = results['Entry_EBITDA'] * debt
 initial_equity = ev - initial_debt
@@ -120,7 +159,8 @@ overview, screening, forecast, valuation, returns, scenarios, risk, comparison, 
 
 with overview:
     st.subheader(f'Company overview · {ticker}')
-    cards([('LTM Revenue',money(company['LTM_Revenue_M'])),('LTM EBITDA',money(company['LTM_EBITDA_M'])),('Historical EBITDA Margin',f"{compact(company['EBITDA_Margin_Pct'])}%"),('LBO Fit Score',f"{compact(company['LBO_Fit_Score'])}/100")])
+    cards([('LTM Revenue',money(company['LTM_Revenue_M'])),('LTM EBITDA',money(company['LTM_EBITDA_M'])),('Historical EBITDA Margin',percent_points(company['EBITDA_Margin_Pct'])),('LBO Fit Score',f"{compact(company['LBO_Fit_Score'])}/100" if is_screened else "N/A")])
+    st.caption('Original screened LBO candidate' if is_screened else 'Additional eligible company · not assigned an original screening score. Historical margin uses latest four aligned quarters.')
     st.subheader('Investment highlights')
     st.caption('Primary LSTM model · Two-year projection')
     cards([('Projected IRR',pct(lstm['IRR']) if ok else 'N/A'),('Projected MOIC',multiple(lstm['MOIC']) if ok else 'N/A'),('Debt Reduction',pct(reduction)),('Financial Checks',status(lstm))])
@@ -131,8 +171,16 @@ with overview:
     st.caption(f'{leverage(entry)} entry · {leverage(debt)} debt · {leverage(f["Exit_Multiple"])} LSTM exit')
 
 with screening:
+    st.subheader('Company universe')
+    cards([('Total datasets',f'{len(all_tickers)+len(rejected):,}'),('Eligible',len(all_tickers)),('Screened',len(screened_eligible)),('Additional eligible',len(additional_tickers))])
+    st.caption(f'{len(rejected):,} datasets did not pass input eligibility checks. Eligibility does not establish acquisition suitability.')
+    with st.expander('Explore eligible company universe'):
+        universe_table = eligible[['Ticker']].copy()
+        universe_table['Category'] = np.where(universe_table['Ticker'].isin(screened_tickers),'Screened LBO candidate','Additional eligible')
+        st.dataframe(universe_table,hide_index=True,width='stretch')
+        st.download_button('Export eligible universe',universe_table.to_csv(index=False),'eligible_companies.csv','text/csv')
     st.subheader('Screened LBO candidates')
-    st.caption(f'{len(tickers)} unique companies · Historical screening, not an investment recommendation')
+    st.caption(f'{len(screened_tickers)} unique companies · Original historical screening, not an investment recommendation')
     with st.expander('Screening filters', expanded=True):
         query = st.text_input('Filter by ticker', placeholder='e.g. VEEV')
         a,b,c = st.columns(3)
@@ -151,7 +199,8 @@ with screening:
 
 with forecast:
     st.subheader('Historical financial performance')
-    cards([('Cash Conversion',f"{compact(company['Cash_Conversion_Pct'])}%"),('Revenue CAGR',f"{compact(company['Rev_CAGR_Pct'])}%"),('Margin Volatility',f"{company['Margin_Volatility_Pct']:.2f}%"),('Historical Quarters',str(len(history)))])
+    cards([('Cash Conversion',percent_points(company['Cash_Conversion_Pct'])),('Revenue CAGR',percent_points(company['Rev_CAGR_Pct'])),('Margin Volatility',percent_points(company['Margin_Volatility_Pct'],2)),('Historical Quarters',str(len(history)))])
+    if not is_screened: st.caption('Cash conversion is unavailable outside the original screening dataset. CAGR uses first and last four-quarter revenue totals with consecutive quarters; margin volatility is population standard deviation of positive-revenue quarterly EBITDA margins.')
     st.caption(f'{history.index.min():%b %Y} – {history.index.max():%b %Y} · Quarterly financials, USD millions')
     hist = history[['Revenue','EBITDA']].copy().sort_index().rename_axis('Date').reset_index()
     lines(hist,'Date',temporal=True)
@@ -412,7 +461,13 @@ with research:
     cards([('Ridge Coverage','97.73%'),('LSTM Coverage','22.73%')])
     coverage=pd.DataFrame({'Outcome':['Valid','Rejected','Distress'],'Ridge':[129,1,2],'LSTM':[30,6,96]})
     bars(coverage.melt(id_vars='Outcome',var_name='Model',value_name='Count'),'Outcome','Count','Model',['Valid','Rejected','Distress'])
-    st.caption('Coverage measures acceptance by the implemented checks, not valuation accuracy.')
+    st.subheader('Expanded universe valuation coverage')
+    st.caption('Fixed expanded benchmark · 312 eligible companies · 10x entry · 3x debt · 2 years. Includes the original screened candidates; independent of sidebar settings.')
+    cards([('Ridge Coverage','89.10%'),('LSTM Coverage','23.08%')])
+    expanded_coverage=pd.DataFrame({'Outcome':['Valid','Rejected','Distress'],'Ridge':[278,1,33],'LSTM':[72,29,211]})
+    bars(expanded_coverage.melt(id_vars='Outcome',var_name='Model',value_name='Count'),'Outcome','Count','Model',['Valid','Rejected','Distress'])
+    st.dataframe(pd.DataFrame({'Universe':['Original screened','Expanded eligible'],'Companies':[132,312],'Ridge valid':[129,278],'LSTM valid':[30,72]}),hide_index=True,width='stretch')
+    st.caption('Coverage measures acceptance by the implemented checks, not valuation accuracy. These are recorded benchmark results, not live recalculations.')
     with st.expander('Methodology and research limitations'):
         st.markdown('''- Historical financial data, not live market data.
 - LSTM includes macroeconomic features; Ridge uses financial features only. Architectural comparisons are therefore limited.

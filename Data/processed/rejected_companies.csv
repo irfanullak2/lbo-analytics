@@ -1,0 +1,962 @@
+Ticker,Reason
+AAC,AAC has fewer than 20 valid aligned quarters.
+AAGH,AAGH has fewer than 20 valid aligned quarters.
+AAN,AAN has fewer than 20 valid aligned quarters.
+AAWW,AAWW has fewer than 20 valid aligned quarters.
+ABMC,ABMC has fewer than 20 valid aligned quarters.
+ABMD,ABMD has fewer than 20 valid aligned quarters.
+AC,AC has fewer than 20 valid aligned quarters.
+ACAH,ACAH has fewer than 20 valid aligned quarters.
+ACAN,ACAN has fewer than 20 valid aligned quarters.
+ACBA,ACBA has fewer than 20 valid aligned quarters.
+ACCD,ACCD has fewer than 20 valid aligned quarters.
+ACER,ACER has fewer than 20 valid aligned quarters.
+ACIW,ACIW has fewer than 20 valid aligned quarters.
+ACLX,ACLX has fewer than 20 valid aligned quarters.
+ACN,ACN has fewer than 20 valid aligned quarters.
+ACOR,ACOR has fewer than 20 valid aligned quarters.
+ACRO,ACRO has fewer than 20 valid aligned quarters.
+ACRV,ACRV has fewer than 20 valid aligned quarters.
+ACVA,ACVA has invalid entry EBITDA.
+ADAP,ADAP has fewer than 20 valid aligned quarters.
+ADBE,ADBE has fewer than 20 valid aligned quarters.
+ADER,ADER has fewer than 20 valid aligned quarters.
+ADMP,ADMP has fewer than 20 valid aligned quarters.
+ADRT,ADRT has fewer than 20 valid aligned quarters.
+AE,AE has fewer than 20 valid aligned quarters.
+AEHA,AEHA has fewer than 20 valid aligned quarters.
+AERC,AERC has fewer than 20 valid aligned quarters.
+AERI,AERI has fewer than 20 valid aligned quarters.
+AEYE,AEYE has fewer than 20 valid aligned quarters.
+AGIO,AGIO has fewer than 20 valid aligned quarters.
+AGR,AGR has fewer than 20 valid aligned quarters.
+AGS,AGS has fewer than 20 valid aligned quarters.
+AGTI,AGTI has fewer than 20 valid aligned quarters.
+AI,AI has invalid entry EBITDA.
+AILIM,AILIM has fewer than 20 valid aligned quarters.
+AIM,AIM has fewer than 20 valid aligned quarters.
+AIMC,AIMC has fewer than 20 valid aligned quarters.
+AIRC,AIRC has fewer than 20 valid aligned quarters.
+AIRI,AIRI has fewer than 20 valid aligned quarters.
+AJRD,AJRD has fewer than 20 valid aligned quarters.
+AKRO,AKRO has invalid entry EBITDA.
+AKTS,AKTS has fewer than 20 valid aligned quarters.
+AKYA,AKYA has fewer than 20 valid aligned quarters.
+ALBO,ALBO has fewer than 20 valid aligned quarters.
+ALCO,ALCO has invalid entry EBITDA.
+ALEC,ALEC has invalid entry EBITDA.
+ALIM,ALIM has fewer than 20 valid aligned quarters.
+ALLK,ALLK has fewer than 20 valid aligned quarters.
+ALPN,ALPN has fewer than 20 valid aligned quarters.
+ALX,ALX has fewer than 20 valid aligned quarters.
+ALXO,ALXO has invalid entry EBITDA.
+AMBA,AMBA has invalid entry EBITDA.
+AMC,AMC has fewer than 20 valid aligned quarters.
+AMCIU,AMCIU has fewer than 20 valid aligned quarters.
+AMED,AMED has fewer than 20 valid aligned quarters.
+AMK,AMK has fewer than 20 valid aligned quarters.
+AMPE,AMPE has fewer than 20 valid aligned quarters.
+AMPL,AMPL has fewer than 20 valid aligned quarters.
+AMRS,AMRS has fewer than 20 valid aligned quarters.
+AMWL,AMWL has fewer than 20 valid aligned quarters.
+ANIP,ANIP has fewer than 20 valid aligned quarters.
+ANSS,ANSS has fewer than 20 valid aligned quarters.
+AOUT,AOUT has invalid entry EBITDA.
+APEN,APEN has fewer than 20 valid aligned quarters.
+APGE,APGE has fewer than 20 valid aligned quarters.
+APHE,APHE has fewer than 20 valid aligned quarters.
+APLT,APLT has invalid entry EBITDA.
+APPH,APPH has fewer than 20 valid aligned quarters.
+APRN,APRN has fewer than 20 valid aligned quarters.
+APTM,APTM has fewer than 20 valid aligned quarters.
+APTX,APTX has fewer than 20 valid aligned quarters.
+APY,APY has fewer than 20 valid aligned quarters.
+AQUA,AQUA has fewer than 20 valid aligned quarters.
+ARAV,ARAV has fewer than 20 valid aligned quarters.
+ARC,ARC has fewer than 20 valid aligned quarters.
+ARCB,ARCB has fewer than 20 valid aligned quarters.
+ARIS,ARIS has fewer than 20 valid aligned quarters.
+ARLP,ARLP has fewer than 20 valid aligned quarters.
+ARNC,ARNC has fewer than 20 valid aligned quarters.
+ARPO,ARPO has fewer than 20 valid aligned quarters.
+ARRW,ARRW has fewer than 20 valid aligned quarters.
+ARTE,ARTE has fewer than 20 valid aligned quarters.
+ASMB,ASMB has invalid entry EBITDA.
+ASPI,ASPI has fewer than 20 valid aligned quarters.
+ASPU,ASPU has fewer than 20 valid aligned quarters.
+ASUR,ASUR has fewer than 20 valid aligned quarters.
+ASXC,ASXC has fewer than 20 valid aligned quarters.
+ASYS,ASYS has invalid entry EBITDA.
+ATCX,ATCX has fewer than 20 valid aligned quarters.
+ATHA,ATHA has invalid entry EBITDA.
+ATHX,ATHX has fewer than 20 valid aligned quarters.
+ATNX,ATNX has fewer than 20 valid aligned quarters.
+ATVI,ATVI has fewer than 20 valid aligned quarters.
+ATXS,ATXS has invalid entry EBITDA.
+AUGX,AUGX has fewer than 20 valid aligned quarters.
+AUPH,AUPH has fewer than 20 valid aligned quarters.
+AUVI,AUVI has fewer than 20 valid aligned quarters.
+AVAV,AVAV has invalid entry EBITDA.
+AVDX,AVDX has fewer than 20 valid aligned quarters.
+AVEO,AVEO has fewer than 20 valid aligned quarters.
+AVGR,AVGR has fewer than 20 valid aligned quarters.
+AVID,AVID has fewer than 20 valid aligned quarters.
+AVP,AVP has fewer than 20 valid aligned quarters.
+AVXL,AVXL has fewer than 20 valid aligned quarters.
+AVYA,AVYA has fewer than 20 valid aligned quarters.
+AWRE,AWRE has fewer than 20 valid aligned quarters.
+AXAS,AXAS has fewer than 20 valid aligned quarters.
+AXDX,AXDX has fewer than 20 valid aligned quarters.
+AXNX,AXNX has fewer than 20 valid aligned quarters.
+AYX,AYX has fewer than 20 valid aligned quarters.
+B,B has fewer than 20 valid aligned quarters.
+BACA,BACA has fewer than 20 valid aligned quarters.
+BALL,BALL has fewer than 20 valid aligned quarters.
+BASE,BASE has fewer than 20 valid aligned quarters.
+BBBY,BBBY has fewer than 20 valid aligned quarters.
+BCAB,BCAB has invalid entry EBITDA.
+BCAC,BCAC has fewer than 20 valid aligned quarters.
+BCEL,BCEL has fewer than 20 valid aligned quarters.
+BCOR,BCOR has fewer than 20 valid aligned quarters.
+BCOV,BCOV has fewer than 20 valid aligned quarters.
+BCRX,BCRX has fewer than 20 valid aligned quarters.
+BEAT,BEAT has fewer than 20 valid aligned quarters.
+BELFB,BELFB has fewer than 20 valid aligned quarters.
+BFAC,BFAC has fewer than 20 valid aligned quarters.
+BG,BG has fewer than 20 valid aligned quarters.
+BGCP,BGCP has fewer than 20 valid aligned quarters.
+BGFV,BGFV has fewer than 20 valid aligned quarters.
+BGRY,BGRY has fewer than 20 valid aligned quarters.
+BHC,BHC has fewer than 20 valid aligned quarters.
+BHG,BHG has fewer than 20 valid aligned quarters.
+BHI,BHI has fewer than 20 valid aligned quarters.
+BKI,BKI has fewer than 20 valid aligned quarters.
+BL,BL has fewer than 20 valid aligned quarters.
+BLCM,BLCM has fewer than 20 valid aligned quarters.
+BLI,BLI has fewer than 20 valid aligned quarters.
+BLK,BLK has fewer than 20 valid aligned quarters.
+BLPH,BLPH has fewer than 20 valid aligned quarters.
+BMAC,BMAC has fewer than 20 valid aligned quarters.
+BMI,BMI has fewer than 20 valid aligned quarters.
+BNFT,BNFT has fewer than 20 valid aligned quarters.
+BOLT,BOLT has invalid entry EBITDA.
+BPMC,BPMC has fewer than 20 valid aligned quarters.
+BR,BR has fewer than 20 valid aligned quarters.
+BRACU,BRACU has fewer than 20 valid aligned quarters.
+BRFH,BRFH has invalid entry EBITDA.
+BRIV,BRIV has fewer than 20 valid aligned quarters.
+BRK-A,BRK-A has fewer than 20 valid aligned quarters.
+BRKHU,BRKHU has fewer than 20 valid aligned quarters.
+BRMK,BRMK has fewer than 20 valid aligned quarters.
+BROS,BROS has fewer than 20 valid aligned quarters.
+BRZE,BRZE has fewer than 20 valid aligned quarters.
+BSQR,BSQR has fewer than 20 valid aligned quarters.
+BTAI,BTAI has invalid entry EBITDA.
+CAAS,CAAS has fewer than 20 valid aligned quarters.
+CABA,CABA has invalid entry EBITDA.
+CABO,CABO has fewer than 20 valid aligned quarters.
+CAG,CAG has fewer than 20 valid aligned quarters.
+CALA,CALA has fewer than 20 valid aligned quarters.
+CAMP,CAMP has fewer than 20 valid aligned quarters.
+CANO,CANO has fewer than 20 valid aligned quarters.
+CASA,CASA has fewer than 20 valid aligned quarters.
+CASI,CASI has fewer than 20 valid aligned quarters.
+CBAY,CBAY has fewer than 20 valid aligned quarters.
+CBLI,CBLI has fewer than 20 valid aligned quarters.
+CBRG,CBRG has fewer than 20 valid aligned quarters.
+CBZ,CBZ has fewer than 20 valid aligned quarters.
+CCF,CCF has fewer than 20 valid aligned quarters.
+CCHWF,CCHWF has fewer than 20 valid aligned quarters.
+CCLP,CCLP has fewer than 20 valid aligned quarters.
+CCRD,CCRD has fewer than 20 valid aligned quarters.
+CCTC,CCTC has fewer than 20 valid aligned quarters.
+CCV,CCV has fewer than 20 valid aligned quarters.
+CDAK,CDAK has fewer than 20 valid aligned quarters.
+CDMO,CDMO has fewer than 20 valid aligned quarters.
+CE,CE has fewer than 20 valid aligned quarters.
+CEQP,CEQP has fewer than 20 valid aligned quarters.
+CERE,CERE has fewer than 20 valid aligned quarters.
+CFIV,CFIV has fewer than 20 valid aligned quarters.
+CFLT,CFLT has fewer than 20 valid aligned quarters.
+CFMS,CFMS has fewer than 20 valid aligned quarters.
+CFRX,CFRX has fewer than 20 valid aligned quarters.
+CGEM,CGEM has fewer than 20 valid aligned quarters.
+CGRN,CGRN has invalid entry EBITDA.
+CHAQ,CHAQ has fewer than 20 valid aligned quarters.
+CHPT,CHPT has fewer than 20 valid aligned quarters.
+CHRA,CHRA has fewer than 20 valid aligned quarters.
+CHS,CHS has fewer than 20 valid aligned quarters.
+CHTH,CHTH has fewer than 20 valid aligned quarters.
+CHTR,CHTR has fewer than 20 valid aligned quarters.
+CHUY,CHUY has fewer than 20 valid aligned quarters.
+CINR,CINR has fewer than 20 valid aligned quarters.
+CIO,CIO has fewer than 20 valid aligned quarters.
+CIR,CIR has fewer than 20 valid aligned quarters.
+CIVI,CIVI has fewer than 20 valid aligned quarters.
+CJAX,CJAX has fewer than 20 valid aligned quarters.
+CKPT,CKPT has fewer than 20 valid aligned quarters.
+CKX,CKX has fewer than 20 valid aligned quarters.
+CLBS,CLBS has invalid entry EBITDA.
+CLNN,CLNN has fewer than 20 valid aligned quarters.
+CLOEU,CLOEU has fewer than 20 valid aligned quarters.
+CLPT,CLPT has fewer than 20 valid aligned quarters.
+CLR,CLR has fewer than 20 valid aligned quarters.
+CLSD,CLSD has invalid entry EBITDA.
+CLVS,CLVS has fewer than 20 valid aligned quarters.
+CLVT,CLVT has fewer than 20 valid aligned quarters.
+CMAX,CMAX has fewer than 20 valid aligned quarters.
+CMCSA,CMCSA has fewer than 20 valid aligned quarters.
+CMRX,CMRX has fewer than 20 valid aligned quarters.
+CNCE,CNCE has fewer than 20 valid aligned quarters.
+CNNE,CNNE has fewer than 20 valid aligned quarters.
+CNR,CNR has fewer than 20 valid aligned quarters.
+CNTA,CNTA has fewer than 20 valid aligned quarters.
+CONN,CONN has fewer than 20 valid aligned quarters.
+COOK,COOK has fewer than 20 valid aligned quarters.
+COST,COST has fewer than 20 valid aligned quarters.
+COUP,COUP has fewer than 20 valid aligned quarters.
+COYA,COYA has fewer than 20 valid aligned quarters.
+CPSR,CPSR has fewer than 20 valid aligned quarters.
+CPTN,CPTN has fewer than 20 valid aligned quarters.
+CPUH,CPUH has fewer than 20 valid aligned quarters.
+CQCQ,CQCQ has fewer than 20 valid aligned quarters.
+CRBP,CRBP has fewer than 20 valid aligned quarters.
+CRDO,CRDO has fewer than 20 valid aligned quarters.
+CREG,CREG has fewer than 20 valid aligned quarters.
+CRGE,CRGE has fewer than 20 valid aligned quarters.
+CRIS,CRIS has invalid entry EBITDA.
+CRNX,CRNX has invalid entry EBITDA.
+CSII,CSII has fewer than 20 valid aligned quarters.
+CSPI,CSPI has fewer than 20 valid aligned quarters.
+CSR,CSR has fewer than 20 valid aligned quarters.
+CSSE,CSSE has fewer than 20 valid aligned quarters.
+CSTA,CSTA has fewer than 20 valid aligned quarters.
+CSU,CSU has fewer than 20 valid aligned quarters.
+CTG_delisted,CTG_delisted has fewer than 20 valid aligned quarters.
+CTIC,CTIC has fewer than 20 valid aligned quarters.
+CTLT,CTLT has fewer than 20 valid aligned quarters.
+CTSO,CTSO has invalid entry EBITDA.
+CTV,CTV has fewer than 20 valid aligned quarters.
+CULP,CULP has fewer than 20 valid aligned quarters.
+CURO,CURO has fewer than 20 valid aligned quarters.
+CUTR,CUTR has fewer than 20 valid aligned quarters.
+CVII,CVII has fewer than 20 valid aligned quarters.
+CVSI,CVSI has invalid entry EBITDA.
+CWBR,CWBR has fewer than 20 valid aligned quarters.
+CXDO,CXDO has fewer than 20 valid aligned quarters.
+CXM,CXM has fewer than 20 valid aligned quarters.
+CYAN,CYAN has invalid entry EBITDA.
+CYCA,CYCA has fewer than 20 valid aligned quarters.
+CYCN,CYCN has fewer than 20 valid aligned quarters.
+DALN,DALN has fewer than 20 valid aligned quarters.
+DAWN,DAWN has fewer than 20 valid aligned quarters.
+DBDR,DBDR has fewer than 20 valid aligned quarters.
+DBRG,DBRG has fewer than 20 valid aligned quarters.
+DBVT,DBVT has fewer than 20 valid aligned quarters.
+DCPH,DCPH has fewer than 20 valid aligned quarters.
+DCT,DCT has fewer than 20 valid aligned quarters.
+DDOG,DDOG has fewer than 20 valid aligned quarters.
+DECA,DECA has fewer than 20 valid aligned quarters.
+DEN,DEN has fewer than 20 valid aligned quarters.
+DFCO,DFCO has invalid entry EBITDA.
+DH,DH has fewer than 20 valid aligned quarters.
+DHHC,DHHC has fewer than 20 valid aligned quarters.
+DHI,DHI has fewer than 20 valid aligned quarters.
+DICE,DICE has fewer than 20 valid aligned quarters.
+DINO,DINO has fewer than 20 valid aligned quarters.
+DLTH,DLTH has fewer than 20 valid aligned quarters.
+DM,DM has fewer than 20 valid aligned quarters.
+DMTK,DMTK has fewer than 20 valid aligned quarters.
+DMYY,DMYY has fewer than 20 valid aligned quarters.
+DNAY,DNAY has fewer than 20 valid aligned quarters.
+DNB,DNB has fewer than 20 valid aligned quarters.
+DOC,DOC has fewer than 20 valid aligned quarters.
+DOCS,DOCS has fewer than 20 valid aligned quarters.
+DOMO,DOMO has invalid entry EBITDA.
+DOOR,DOOR has fewer than 20 valid aligned quarters.
+DS,DS has fewer than 20 valid aligned quarters.
+DSKE,DSKE has fewer than 20 valid aligned quarters.
+DTE,DTE has fewer than 20 valid aligned quarters.
+DTEA,DTEA has fewer than 20 valid aligned quarters.
+DTIL,DTIL has fewer than 20 valid aligned quarters.
+DTOC,DTOC has fewer than 20 valid aligned quarters.
+DTSS,DTSS has invalid entry EBITDA.
+DUNE,DUNE has fewer than 20 valid aligned quarters.
+DYNT,DYNT has invalid entry EBITDA.
+EACO,EACO has fewer than 20 valid aligned quarters.
+EAR,EAR has fewer than 20 valid aligned quarters.
+EBIX,EBIX has fewer than 20 valid aligned quarters.
+ECL,ECL has fewer than 20 valid aligned quarters.
+ECOM,ECOM has fewer than 20 valid aligned quarters.
+EFTR,EFTR has fewer than 20 valid aligned quarters.
+EGRX,EGRX has fewer than 20 valid aligned quarters.
+EIGR,EIGR has fewer than 20 valid aligned quarters.
+EKSO,EKSO has invalid entry EBITDA.
+ELS,ELS has fewer than 20 valid aligned quarters.
+EMAN,EMAN has fewer than 20 valid aligned quarters.
+EMBC,EMBC has fewer than 20 valid aligned quarters.
+EMKR,EMKR has fewer than 20 valid aligned quarters.
+ENDP,ENDP has fewer than 20 valid aligned quarters.
+ENFN,ENFN has fewer than 20 valid aligned quarters.
+ENG,ENG has fewer than 20 valid aligned quarters.
+ENLC,ENLC has fewer than 20 valid aligned quarters.
+ENTA,ENTA has invalid entry EBITDA.
+ENVI,ENVI has fewer than 20 valid aligned quarters.
+ENZ,ENZ has fewer than 20 valid aligned quarters.
+EOSS,EOSS has fewer than 20 valid aligned quarters.
+EQC,EQC has fewer than 20 valid aligned quarters.
+EQRX,EQRX has fewer than 20 valid aligned quarters.
+EQT,EQT has fewer than 20 valid aligned quarters.
+ESBA,ESBA has fewer than 20 valid aligned quarters.
+ESCA,ESCA has fewer than 20 valid aligned quarters.
+ESMT,ESMT has fewer than 20 valid aligned quarters.
+ESOA,ESOA has fewer than 20 valid aligned quarters.
+ESPR,ESPR has invalid entry EBITDA.
+ETM,ETM has fewer than 20 valid aligned quarters.
+ETNB,ETNB has fewer than 20 valid aligned quarters.
+ETRN,ETRN has fewer than 20 valid aligned quarters.
+EVA,EVA has fewer than 20 valid aligned quarters.
+EVBG,EVBG has fewer than 20 valid aligned quarters.
+EVK,EVK has fewer than 20 valid aligned quarters.
+EVLO,EVLO has fewer than 20 valid aligned quarters.
+EVTC,EVTC has fewer than 20 valid aligned quarters.
+EWCZ,EWCZ has fewer than 20 valid aligned quarters.
+EWTX,EWTX has fewer than 20 valid aligned quarters.
+EXAS,EXAS has invalid entry EBITDA.
+EXC,EXC has fewer than 20 valid aligned quarters.
+EXDW,EXDW has fewer than 20 valid aligned quarters.
+EXEL,EXEL has fewer than 20 valid aligned quarters.
+F,F has fewer than 20 valid aligned quarters.
+FARO,FARO has fewer than 20 valid aligned quarters.
+FAT,FAT has fewer than 20 valid aligned quarters.
+FCEL,FCEL has invalid entry EBITDA.
+FCFS,FCFS has fewer than 20 valid aligned quarters.
+FCN,FCN has fewer than 20 valid aligned quarters.
+FCX,FCX has fewer than 20 valid aligned quarters.
+FFIE,FFIE has invalid entry EBITDA.
+FGMCU,FGMCU has fewer than 20 valid aligned quarters.
+FL,FL has fewer than 20 valid aligned quarters.
+FLEX,FLEX has fewer than 20 valid aligned quarters.
+FLLC,FLLC has fewer than 20 valid aligned quarters.
+FLNC,FLNC has fewer than 20 valid aligned quarters.
+FNA,FNA has fewer than 20 valid aligned quarters.
+FNCH,FNCH has fewer than 20 valid aligned quarters.
+FOCS,FOCS has fewer than 20 valid aligned quarters.
+FORD,FORD has fewer than 20 valid aligned quarters.
+FORG,FORG has fewer than 20 valid aligned quarters.
+FPAY,FPAY has fewer than 20 valid aligned quarters.
+FR,FR has fewer than 20 valid aligned quarters.
+FREQ,FREQ has invalid entry EBITDA.
+FREY,FREY has fewer than 20 valid aligned quarters.
+FRGI,FRGI has fewer than 20 valid aligned quarters.
+FRLA,FRLA has fewer than 20 valid aligned quarters.
+FROG,FROG has invalid entry EBITDA.
+FRZA,FRZA has fewer than 20 valid aligned quarters.
+FSII,FSII has fewer than 20 valid aligned quarters.
+FSNB,FSNB has fewer than 20 valid aligned quarters.
+FSR,FSR has fewer than 20 valid aligned quarters.
+FSRX,FSRX has fewer than 20 valid aligned quarters.
+FSS,FSS has fewer than 20 valid aligned quarters.
+FSTR,FSTR has fewer than 20 valid aligned quarters.
+FSTX,FSTX has fewer than 20 valid aligned quarters.
+FUBO,FUBO has invalid entry EBITDA.
+FUL,FUL has fewer than 20 valid aligned quarters.
+FULC,FULC has fewer than 20 valid aligned quarters.
+FUN,FUN has fewer than 20 valid aligned quarters.
+FUSN,FUSN has fewer than 20 valid aligned quarters.
+FUST,FUST has fewer than 20 valid aligned quarters.
+FUV,FUV has fewer than 20 valid aligned quarters.
+FVE,FVE has fewer than 20 valid aligned quarters.
+FXLV,FXLV has fewer than 20 valid aligned quarters.
+FYBR,FYBR has fewer than 20 valid aligned quarters.
+GALT,GALT has invalid entry EBITDA.
+GAMCU,GAMCU has fewer than 20 valid aligned quarters.
+GAN,GAN has fewer than 20 valid aligned quarters.
+GATO,GATO has fewer than 20 valid aligned quarters.
+GATX,GATX has fewer than 20 valid aligned quarters.
+GBIO,GBIO has fewer than 20 valid aligned quarters.
+GBTG,GBTG has fewer than 20 valid aligned quarters.
+GEOS,GEOS has invalid entry EBITDA.
+GETR,GETR has fewer than 20 valid aligned quarters.
+GETY,GETY has fewer than 20 valid aligned quarters.
+GFX,GFX has fewer than 20 valid aligned quarters.
+GHIX,GHIX has fewer than 20 valid aligned quarters.
+GHL,GHL has fewer than 20 valid aligned quarters.
+GILD,GILD has fewer than 20 valid aligned quarters.
+GLG,GLG has fewer than 20 valid aligned quarters.
+GLGI,GLGI has fewer than 20 valid aligned quarters.
+GLTO,GLTO has fewer than 20 valid aligned quarters.
+GM,GM has fewer than 20 valid aligned quarters.
+GMFI,GMFI has fewer than 20 valid aligned quarters.
+GMS,GMS has fewer than 20 valid aligned quarters.
+GNK,GNK has fewer than 20 valid aligned quarters.
+GNPX,GNPX has invalid entry EBITDA.
+GPCR,GPCR has fewer than 20 valid aligned quarters.
+GPRO,GPRO has invalid entry EBITDA.
+GRMM,GRMM has fewer than 20 valid aligned quarters.
+GRTS,GRTS has fewer than 20 valid aligned quarters.
+GRTX,GRTX has invalid entry EBITDA.
+GTBIF,GTBIF has fewer than 20 valid aligned quarters.
+GTHX,GTHX has fewer than 20 valid aligned quarters.
+GTII,GTII has fewer than 20 valid aligned quarters.
+GXII,GXII has fewer than 20 valid aligned quarters.
+HA,HA has fewer than 20 valid aligned quarters.
+HARP,HARP has fewer than 20 valid aligned quarters.
+HAYN,HAYN has fewer than 20 valid aligned quarters.
+HCCI,HCCI has fewer than 20 valid aligned quarters.
+HCP,HCP has fewer than 20 valid aligned quarters.
+HEES,HEES has fewer than 20 valid aligned quarters.
+HELE,HELE has fewer than 20 valid aligned quarters.
+HEP,HEP has fewer than 20 valid aligned quarters.
+HES,HES has fewer than 20 valid aligned quarters.
+HGEN,HGEN has fewer than 20 valid aligned quarters.
+HIBB,HIBB has fewer than 20 valid aligned quarters.
+HIL,HIL has fewer than 20 valid aligned quarters.
+HLBZ,HLBZ has fewer than 20 valid aligned quarters.
+HLTH,HLTH has fewer than 20 valid aligned quarters.
+HLVX,HLVX has fewer than 20 valid aligned quarters.
+HMPT,HMPT has fewer than 20 valid aligned quarters.
+HOOD,HOOD has fewer than 20 valid aligned quarters.
+HOOK,HOOK has fewer than 20 valid aligned quarters.
+HOWL,HOWL has invalid entry EBITDA.
+HRT,HRT has fewer than 20 valid aligned quarters.
+HSIC,HSIC has fewer than 20 valid aligned quarters.
+HSKA,HSKA has fewer than 20 valid aligned quarters.
+HSON,HSON has fewer than 20 valid aligned quarters.
+HT,HT has fewer than 20 valid aligned quarters.
+HTGC,HTGC has fewer than 20 valid aligned quarters.
+HTGM,HTGM has fewer than 20 valid aligned quarters.
+HTIBP,HTIBP has fewer than 20 valid aligned quarters.
+HUBS,HUBS has invalid entry EBITDA.
+HUN,HUN has fewer than 20 valid aligned quarters.
+HURC,HURC has invalid entry EBITDA.
+HWEL,HWEL has fewer than 20 valid aligned quarters.
+HWGC,HWGC has fewer than 20 valid aligned quarters.
+HYRE,HYRE has fewer than 20 valid aligned quarters.
+HYZN,HYZN has fewer than 20 valid aligned quarters.
+HZNP,HZNP has fewer than 20 valid aligned quarters.
+IAA,IAA has fewer than 20 valid aligned quarters.
+IAS,IAS has fewer than 20 valid aligned quarters.
+ICCC,ICCC has fewer than 20 valid aligned quarters.
+ICHR,ICHR has fewer than 20 valid aligned quarters.
+ICPT,ICPT has fewer than 20 valid aligned quarters.
+ICUI,ICUI has fewer than 20 valid aligned quarters.
+ICVX,ICVX has fewer than 20 valid aligned quarters.
+IDEX,IDEX has fewer than 20 valid aligned quarters.
+IDRA,IDRA has fewer than 20 valid aligned quarters.
+IGMS,IGMS has fewer than 20 valid aligned quarters.
+IGNY,IGNY has fewer than 20 valid aligned quarters.
+IGTA,IGTA has fewer than 20 valid aligned quarters.
+IGXT,IGXT has fewer than 20 valid aligned quarters.
+IMBI,IMBI has fewer than 20 valid aligned quarters.
+IMGN,IMGN has fewer than 20 valid aligned quarters.
+IMH,IMH has fewer than 20 valid aligned quarters.
+IMPL,IMPL has fewer than 20 valid aligned quarters.
+IMUX,IMUX has invalid entry EBITDA.
+INAB,INAB has fewer than 20 valid aligned quarters.
+INBX,INBX has fewer than 20 valid aligned quarters.
+INFA,INFA has fewer than 20 valid aligned quarters.
+INFI,INFI has fewer than 20 valid aligned quarters.
+INFN,INFN has fewer than 20 valid aligned quarters.
+INST,INST has fewer than 20 valid aligned quarters.
+INTC,INTC has invalid entry EBITDA.
+INTI,INTI has fewer than 20 valid aligned quarters.
+INUV,INUV has fewer than 20 valid aligned quarters.
+INZY,INZY has fewer than 20 valid aligned quarters.
+IOBT,IOBT has fewer than 20 valid aligned quarters.
+IONM,IONM has fewer than 20 valid aligned quarters.
+IPDN,IPDN has invalid entry EBITDA.
+IPG,IPG has fewer than 20 valid aligned quarters.
+IPSC,IPSC has fewer than 20 valid aligned quarters.
+IRBT,IRBT has invalid entry EBITDA.
+IRIX,IRIX has invalid entry EBITDA.
+IRM,IRM has fewer than 20 valid aligned quarters.
+ISDR,ISDR has fewer than 20 valid aligned quarters.
+ISEE,ISEE has fewer than 20 valid aligned quarters.
+ITCI,ITCI has fewer than 20 valid aligned quarters.
+ITI,ITI has fewer than 20 valid aligned quarters.
+ITOS,ITOS has fewer than 20 valid aligned quarters.
+IVAC,IVAC has fewer than 20 valid aligned quarters.
+IVC,IVC has fewer than 20 valid aligned quarters.
+JACK,JACK has fewer than 20 valid aligned quarters.
+JANL,JANL has fewer than 20 valid aligned quarters.
+JAQC,JAQC has fewer than 20 valid aligned quarters.
+JBL,JBL has fewer than 20 valid aligned quarters.
+JJSF,JJSF has fewer than 20 valid aligned quarters.
+JLL,JLL has fewer than 20 valid aligned quarters.
+JNCE,JNCE has fewer than 20 valid aligned quarters.
+JNPR,JNPR has fewer than 20 valid aligned quarters.
+JOUT,JOUT has invalid entry EBITDA.
+JWN,JWN has fewer than 20 valid aligned quarters.
+KALA,KALA has invalid entry EBITDA.
+KALV,KALV has fewer than 20 valid aligned quarters.
+KAMN,KAMN has fewer than 20 valid aligned quarters.
+KANP,KANP has fewer than 20 valid aligned quarters.
+KBAL,KBAL has fewer than 20 valid aligned quarters.
+KBH,KBH has fewer than 20 valid aligned quarters.
+KDNY,KDNY has fewer than 20 valid aligned quarters.
+KHC,KHC has invalid entry EBITDA.
+KLDI,KLDI has fewer than 20 valid aligned quarters.
+KLIC,KLIC has invalid entry EBITDA.
+KN,KN has fewer than 20 valid aligned quarters.
+KNDI,KNDI has fewer than 20 valid aligned quarters.
+KNTE,KNTE has fewer than 20 valid aligned quarters.
+KORE,KORE has fewer than 20 valid aligned quarters.
+KPLT,KPLT has invalid entry EBITDA.
+KR,KR has fewer than 20 valid aligned quarters.
+KRBP,KRBP has fewer than 20 valid aligned quarters.
+KRON,KRON has fewer than 20 valid aligned quarters.
+KRTX,KRTX has fewer than 20 valid aligned quarters.
+KSPN,KSPN has fewer than 20 valid aligned quarters.
+KSU,KSU has fewer than 20 valid aligned quarters.
+KVSA,KVSA has fewer than 20 valid aligned quarters.
+KVSC,KVSC has fewer than 20 valid aligned quarters.
+KVUE,KVUE has fewer than 20 valid aligned quarters.
+KZR,KZR has invalid entry EBITDA.
+LAWS,LAWS has fewer than 20 valid aligned quarters.
+LAZY,LAZY has fewer than 20 valid aligned quarters.
+LBPH,LBPH has fewer than 20 valid aligned quarters.
+LBUY,LBUY has fewer than 20 valid aligned quarters.
+LCAHU,LCAHU has fewer than 20 valid aligned quarters.
+LCI,LCI has fewer than 20 valid aligned quarters.
+LCTX,LCTX has fewer than 20 valid aligned quarters.
+LFMDP,LFMDP has fewer than 20 valid aligned quarters.
+LHCG,LHCG has fewer than 20 valid aligned quarters.
+LIAN,LIAN has fewer than 20 valid aligned quarters.
+LIPO,LIPO has fewer than 20 valid aligned quarters.
+LIVX,LIVX has invalid entry EBITDA.
+LKCRU,LKCRU has fewer than 20 valid aligned quarters.
+LLAP,LLAP has fewer than 20 valid aligned quarters.
+LMNR,LMNR has invalid entry EBITDA.
+LOCC,LOCC has fewer than 20 valid aligned quarters.
+LPRO,LPRO has invalid entry EBITDA.
+LPSN,LPSN has invalid entry EBITDA.
+LPTX,LPTX has invalid entry EBITDA.
+LSCC,LSCC has fewer than 20 valid aligned quarters.
+LSEA,LSEA has fewer than 20 valid aligned quarters.
+LSI,LSI has fewer than 20 valid aligned quarters.
+LTBR,LTBR has fewer than 20 valid aligned quarters.
+LTHM,LTHM has fewer than 20 valid aligned quarters.
+LTRN,LTRN has invalid entry EBITDA.
+LTUM,LTUM has invalid entry EBITDA.
+LUMN,LUMN has fewer than 20 valid aligned quarters.
+LUNA,LUNA has fewer than 20 valid aligned quarters.
+LVLT,LVLT has fewer than 20 valid aligned quarters.
+LW,LW has fewer than 20 valid aligned quarters.
+LXP,LXP has fewer than 20 valid aligned quarters.
+LYB,LYB has fewer than 20 valid aligned quarters.
+LYRA,LYRA has invalid entry EBITDA.
+MACK,MACK has fewer than 20 valid aligned quarters.
+MACQ,MACQ has fewer than 20 valid aligned quarters.
+MAR,MAR has fewer than 20 valid aligned quarters.
+MARA,MARA has fewer than 20 valid aligned quarters.
+MAXR,MAXR has fewer than 20 valid aligned quarters.
+MBOT,MBOT has invalid entry EBITDA.
+MBRX,MBRX has invalid entry EBITDA.
+MCAA,MCAA has fewer than 20 valid aligned quarters.
+MCAD,MCAD has fewer than 20 valid aligned quarters.
+MCMJ,MCMJ has fewer than 20 valid aligned quarters.
+MCW,MCW has fewer than 20 valid aligned quarters.
+MCY,MCY has fewer than 20 valid aligned quarters.
+MDB,MDB has invalid entry EBITDA.
+MDRRP,MDRRP has fewer than 20 valid aligned quarters.
+MDVL,MDVL has fewer than 20 valid aligned quarters.
+MESA,MESA has fewer than 20 valid aligned quarters.
+MGRM,MGRM has fewer than 20 valid aligned quarters.
+MIST,MIST has invalid entry EBITDA.
+MIXT,MIXT has fewer than 20 valid aligned quarters.
+ML,ML has fewer than 20 valid aligned quarters.
+MLNK,MLNK has fewer than 20 valid aligned quarters.
+MMP,MMP has fewer than 20 valid aligned quarters.
+MNRL,MNRL has fewer than 20 valid aligned quarters.
+MNTV,MNTV has fewer than 20 valid aligned quarters.
+MODN,MODN has fewer than 20 valid aligned quarters.
+MORF,MORF has fewer than 20 valid aligned quarters.
+MPWR,MPWR has fewer than 20 valid aligned quarters.
+MQ,MQ has fewer than 20 valid aligned quarters.
+MRIN,MRIN has fewer than 20 valid aligned quarters.
+MRNA,MRNA has invalid entry EBITDA.
+MRNS,MRNS has fewer than 20 valid aligned quarters.
+MRO,MRO has fewer than 20 valid aligned quarters.
+MRSN,MRSN has invalid entry EBITDA.
+MRTX,MRTX has fewer than 20 valid aligned quarters.
+MSA,MSA has fewer than 20 valid aligned quarters.
+MSTR,MSTR has fewer than 20 valid aligned quarters.
+MTTR,MTTR has fewer than 20 valid aligned quarters.
+MU,MU has fewer than 20 valid aligned quarters.
+MURA,MURA has fewer than 20 valid aligned quarters.
+MYO,MYO has invalid entry EBITDA.
+NAII,NAII has invalid entry EBITDA.
+NARI,NARI has fewer than 20 valid aligned quarters.
+NATI,NATI has fewer than 20 valid aligned quarters.
+NATR,NATR has fewer than 20 valid aligned quarters.
+NBSE,NBSE has fewer than 20 valid aligned quarters.
+NBST,NBST has fewer than 20 valid aligned quarters.
+NCNO,NCNO has fewer than 20 valid aligned quarters.
+NERV,NERV has invalid entry EBITDA.
+NEWR,NEWR has fewer than 20 valid aligned quarters.
+NEX,NEX has fewer than 20 valid aligned quarters.
+NGM,NGM has fewer than 20 valid aligned quarters.
+NHC,NHC has fewer than 20 valid aligned quarters.
+NHHS,NHHS has fewer than 20 valid aligned quarters.
+NHIQ,NHIQ has fewer than 20 valid aligned quarters.
+NKE,NKE has fewer than 20 valid aligned quarters.
+NLSN,NLSN has fewer than 20 valid aligned quarters.
+NMRD,NMRD has fewer than 20 valid aligned quarters.
+NMTC,NMTC has fewer than 20 valid aligned quarters.
+NNVC,NNVC has invalid entry EBITDA.
+NOVA,NOVA has fewer than 20 valid aligned quarters.
+NOVNQ,NOVNQ has fewer than 20 valid aligned quarters.
+NRIX,NRIX has fewer than 20 valid aligned quarters.
+NS,NS has fewer than 20 valid aligned quarters.
+NSTB,NSTB has fewer than 20 valid aligned quarters.
+NSTG,NSTG has fewer than 20 valid aligned quarters.
+NTGR,NTGR has invalid entry EBITDA.
+NTIC,NTIC has fewer than 20 valid aligned quarters.
+NUVA_delisted,NUVA_delisted has fewer than 20 valid aligned quarters.
+NUVL,NUVL has fewer than 20 valid aligned quarters.
+NVEE,NVEE has fewer than 20 valid aligned quarters.
+NVIV,NVIV has fewer than 20 valid aligned quarters.
+NVRO,NVRO has fewer than 20 valid aligned quarters.
+NVTA,NVTA has fewer than 20 valid aligned quarters.
+NWE,NWE has fewer than 20 valid aligned quarters.
+NXTD,NXTD has invalid entry EBITDA.
+NXU,NXU has fewer than 20 valid aligned quarters.
+O,O has fewer than 20 valid aligned quarters.
+OCX,OCX has invalid entry EBITDA.
+OEG,OEG has fewer than 20 valid aligned quarters.
+OFLX,OFLX has fewer than 20 valid aligned quarters.
+OIS,OIS has fewer than 20 valid aligned quarters.
+OLMA,OLMA has fewer than 20 valid aligned quarters.
+OLO,OLO has fewer than 20 valid aligned quarters.
+OLP,OLP has fewer than 20 valid aligned quarters.
+OLPX,OLPX has fewer than 20 valid aligned quarters.
+OMER,OMER has invalid entry EBITDA.
+OMGA,OMGA has fewer than 20 valid aligned quarters.
+ON,ON has fewer than 20 valid aligned quarters.
+ONCT,ONCT has fewer than 20 valid aligned quarters.
+ONEM,ONEM has fewer than 20 valid aligned quarters.
+ONEW,ONEW has fewer than 20 valid aligned quarters.
+ONTF,ONTF has invalid entry EBITDA.
+ONTX,ONTX has fewer than 20 valid aligned quarters.
+OPRT,OPRT has fewer than 20 valid aligned quarters.
+OPTN,OPTN has fewer than 20 valid aligned quarters.
+OPTT,OPTT has invalid entry EBITDA.
+ORCL,ORCL has fewer than 20 valid aligned quarters.
+ORIC,ORIC has invalid entry EBITDA.
+ORTX,ORTX has fewer than 20 valid aligned quarters.
+OSG,OSG has fewer than 20 valid aligned quarters.
+OSH,OSH has fewer than 20 valid aligned quarters.
+OTLK,OTLK has invalid entry EBITDA.
+OTRK,OTRK has fewer than 20 valid aligned quarters.
+PANL,PANL has fewer than 20 valid aligned quarters.
+PATH,PATH has fewer than 20 valid aligned quarters.
+PAYA,PAYA has fewer than 20 valid aligned quarters.
+PBPB,PBPB has fewer than 20 valid aligned quarters.
+PCAR,PCAR has fewer than 20 valid aligned quarters.
+PCRX,PCRX has fewer than 20 valid aligned quarters.
+PCTI,PCTI has fewer than 20 valid aligned quarters.
+PCVX,PCVX has invalid entry EBITDA.
+PDCE,PDCE has fewer than 20 valid aligned quarters.
+PDCO,PDCO has fewer than 20 valid aligned quarters.
+PETQ,PETQ has fewer than 20 valid aligned quarters.
+PFIE,PFIE has fewer than 20 valid aligned quarters.
+PFMT,PFMT has fewer than 20 valid aligned quarters.
+PFSW,PFSW has fewer than 20 valid aligned quarters.
+PGTI,PGTI has fewer than 20 valid aligned quarters.
+PKE,PKE has fewer than 20 valid aligned quarters.
+PKOH,PKOH has fewer than 20 valid aligned quarters.
+PLPC,PLPC has fewer than 20 valid aligned quarters.
+PLRX,PLRX has fewer than 20 valid aligned quarters.
+PLXP,PLXP has fewer than 20 valid aligned quarters.
+PLYA,PLYA has fewer than 20 valid aligned quarters.
+PMD,PMD has fewer than 20 valid aligned quarters.
+PNRG,PNRG has fewer than 20 valid aligned quarters.
+PNT,PNT has fewer than 20 valid aligned quarters.
+PNYG,PNYG has fewer than 20 valid aligned quarters.
+POAI,POAI has fewer than 20 valid aligned quarters.
+PR,PR has fewer than 20 valid aligned quarters.
+PRAX,PRAX has invalid entry EBITDA.
+PRFT,PRFT has fewer than 20 valid aligned quarters.
+PRLD,PRLD has invalid entry EBITDA.
+PRLH,PRLH has fewer than 20 valid aligned quarters.
+PRO,PRO has invalid entry EBITDA.
+PROG,PROG has fewer than 20 valid aligned quarters.
+PRTK,PRTK has fewer than 20 valid aligned quarters.
+PRVB,PRVB has fewer than 20 valid aligned quarters.
+PSB,PSB has fewer than 20 valid aligned quarters.
+PSIX,PSIX has fewer than 20 valid aligned quarters.
+PSTX,PSTX has fewer than 20 valid aligned quarters.
+PTE,PTE has fewer than 20 valid aligned quarters.
+PTIC,PTIC has fewer than 20 valid aligned quarters.
+PTRA,PTRA has fewer than 20 valid aligned quarters.
+PTVE,PTVE has fewer than 20 valid aligned quarters.
+PULM,PULM has invalid entry EBITDA.
+PVAC,PVAC has fewer than 20 valid aligned quarters.
+PXD,PXD has fewer than 20 valid aligned quarters.
+PXMD,PXMD has fewer than 20 valid aligned quarters.
+PYCR,PYCR has fewer than 20 valid aligned quarters.
+PYXS,PYXS has fewer than 20 valid aligned quarters.
+PZG,PZG has invalid entry EBITDA.
+PZN,PZN has fewer than 20 valid aligned quarters.
+QFTA,QFTA has fewer than 20 valid aligned quarters.
+QNCX,QNCX has invalid entry EBITDA.
+QSR,QSR has fewer than 20 valid aligned quarters.
+QTNT,QTNT has fewer than 20 valid aligned quarters.
+QTWO,QTWO has fewer than 20 valid aligned quarters.
+QUOT,QUOT has fewer than 20 valid aligned quarters.
+RAD,RAD has fewer than 20 valid aligned quarters.
+RADI,RADI has fewer than 20 valid aligned quarters.
+RAIL,RAIL has fewer than 20 valid aligned quarters.
+RAIN,RAIN has fewer than 20 valid aligned quarters.
+RAPT,RAPT has invalid entry EBITDA.
+RBCN,RBCN has fewer than 20 valid aligned quarters.
+RCM,RCM has fewer than 20 valid aligned quarters.
+RDFN,RDFN has fewer than 20 valid aligned quarters.
+RDNT,RDNT has fewer than 20 valid aligned quarters.
+REG,REG has fewer than 20 valid aligned quarters.
+RENT,RENT has fewer than 20 valid aligned quarters.
+REPH,REPH has fewer than 20 valid aligned quarters.
+RETA,RETA has fewer than 20 valid aligned quarters.
+REV,REV has fewer than 20 valid aligned quarters.
+REVG,REVG has fewer than 20 valid aligned quarters.
+RFP,RFP has fewer than 20 valid aligned quarters.
+RGF,RGF has fewer than 20 valid aligned quarters.
+RIDE,RIDE has invalid entry EBITDA.
+RIG,RIG has fewer than 20 valid aligned quarters.
+RIVN,RIVN has fewer than 20 valid aligned quarters.
+RKLB,RKLB has fewer than 20 valid aligned quarters.
+RNA,RNA has invalid entry EBITDA.
+ROCL,ROCL has fewer than 20 valid aligned quarters.
+ROCR,ROCR has fewer than 20 valid aligned quarters.
+ROIC,ROIC has fewer than 20 valid aligned quarters.
+ROLL,ROLL has fewer than 20 valid aligned quarters.
+ROP,ROP has fewer than 20 valid aligned quarters.
+ROVR,ROVR has fewer than 20 valid aligned quarters.
+RPID,RPID has fewer than 20 valid aligned quarters.
+RPM,RPM has fewer than 20 valid aligned quarters.
+RPT,RPT has fewer than 20 valid aligned quarters.
+RRGB,RRGB has fewer than 20 valid aligned quarters.
+RUBY,RUBY has fewer than 20 valid aligned quarters.
+RUTH,RUTH has fewer than 20 valid aligned quarters.
+RVMD,RVMD has invalid entry EBITDA.
+RVNC,RVNC has fewer than 20 valid aligned quarters.
+RXDX,RXDX has fewer than 20 valid aligned quarters.
+RXST,RXST has fewer than 20 valid aligned quarters.
+S,S has fewer than 20 valid aligned quarters.
+SAFE,SAFE has fewer than 20 valid aligned quarters.
+SAGE,SAGE has fewer than 20 valid aligned quarters.
+SANA,SANA has invalid entry EBITDA.
+SANW,SANW has fewer than 20 valid aligned quarters.
+SAVE,SAVE has invalid entry EBITDA.
+SCAQ,SCAQ has fewer than 20 valid aligned quarters.
+SCHN,SCHN has fewer than 20 valid aligned quarters.
+SCPH,SCPH has fewer than 20 valid aligned quarters.
+SCPL,SCPL has fewer than 20 valid aligned quarters.
+SCS,SCS has fewer than 20 valid aligned quarters.
+SCWX,SCWX has fewer than 20 valid aligned quarters.
+SCX,SCX has fewer than 20 valid aligned quarters.
+SDAC,SDAC has fewer than 20 valid aligned quarters.
+SDPI,SDPI has fewer than 20 valid aligned quarters.
+SEAC,SEAC has fewer than 20 valid aligned quarters.
+SEDG,SEDG has fewer than 20 valid aligned quarters.
+SELB_delisted,SELB_delisted has fewer than 20 valid aligned quarters.
+SEMR,SEMR has invalid entry EBITDA.
+SFE,SFE has fewer than 20 valid aligned quarters.
+SFT,SFT has fewer than 20 valid aligned quarters.
+SFY,SFY has fewer than 20 valid aligned quarters.
+SGEN,SGEN has fewer than 20 valid aligned quarters.
+SGFY,SGFY has fewer than 20 valid aligned quarters.
+SGTX,SGTX has fewer than 20 valid aligned quarters.
+SHCR,SHCR has fewer than 20 valid aligned quarters.
+SHYF,SHYF has fewer than 20 valid aligned quarters.
+SIEN,SIEN has fewer than 20 valid aligned quarters.
+SILK,SILK has fewer than 20 valid aligned quarters.
+SIOX,SIOX has fewer than 20 valid aligned quarters.
+SITM,SITM has invalid entry EBITDA.
+SJI,SJI has fewer than 20 valid aligned quarters.
+SKX,SKX has fewer than 20 valid aligned quarters.
+SKYE,SKYE has fewer than 20 valid aligned quarters.
+SLCA,SLCA has fewer than 20 valid aligned quarters.
+SLDP,SLDP has fewer than 20 valid aligned quarters.
+SLGC,SLGC has fewer than 20 valid aligned quarters.
+SLGG,SLGG has fewer than 20 valid aligned quarters.
+SLNO,SLNO has invalid entry EBITDA.
+SMAR,SMAR has fewer than 20 valid aligned quarters.
+SMG,SMG has fewer than 20 valid aligned quarters.
+SMLP,SMLP has fewer than 20 valid aligned quarters.
+SMLR,SMLR has fewer than 20 valid aligned quarters.
+SMMT,SMMT has invalid entry EBITDA.
+SNOW,SNOW has invalid entry EBITDA.
+SNPO,SNPO has fewer than 20 valid aligned quarters.
+SNRH,SNRH has fewer than 20 valid aligned quarters.
+SOFO,SOFO has fewer than 20 valid aligned quarters.
+SONO,SONO has invalid entry EBITDA.
+SOTK,SOTK has fewer than 20 valid aligned quarters.
+SOVO,SOVO has fewer than 20 valid aligned quarters.
+SP,SP has fewer than 20 valid aligned quarters.
+SPLK,SPLK has fewer than 20 valid aligned quarters.
+SPLP-PA,SPLP-PA has fewer than 20 valid aligned quarters.
+SPNE,SPNE has fewer than 20 valid aligned quarters.
+SPPI,SPPI has fewer than 20 valid aligned quarters.
+SPR,SPR has invalid entry EBITDA.
+SPWH,SPWH has invalid entry EBITDA.
+SQSP,SQSP has fewer than 20 valid aligned quarters.
+SQZ,SQZ has fewer than 20 valid aligned quarters.
+SRC,SRC has fewer than 20 valid aligned quarters.
+SRCL,SRCL has fewer than 20 valid aligned quarters.
+SRDX,SRDX has fewer than 20 valid aligned quarters.
+SRE,SRE has fewer than 20 valid aligned quarters.
+SRGA,SRGA has fewer than 20 valid aligned quarters.
+SRNE,SRNE has fewer than 20 valid aligned quarters.
+SRT_delisted,SRT_delisted has fewer than 20 valid aligned quarters.
+SRTS,SRTS has invalid entry EBITDA.
+STER,STER has fewer than 20 valid aligned quarters.
+STR,STR has fewer than 20 valid aligned quarters.
+STRL,STRL has fewer than 20 valid aligned quarters.
+STRR,STRR has fewer than 20 valid aligned quarters.
+STSA,STSA has fewer than 20 valid aligned quarters.
+SUM,SUM has fewer than 20 valid aligned quarters.
+SUMO,SUMO has fewer than 20 valid aligned quarters.
+SUNW,SUNW has fewer than 20 valid aligned quarters.
+SUP,SUP has invalid entry EBITDA.
+SURF_delisted,SURF_delisted has fewer than 20 valid aligned quarters.
+SVACU,SVACU has fewer than 20 valid aligned quarters.
+SVII,SVII has fewer than 20 valid aligned quarters.
+SVRA,SVRA has fewer than 20 valid aligned quarters.
+SWAG,SWAG has fewer than 20 valid aligned quarters.
+SWAV,SWAV has fewer than 20 valid aligned quarters.
+SWCH,SWCH has fewer than 20 valid aligned quarters.
+SWI,SWI has fewer than 20 valid aligned quarters.
+SWN,SWN has fewer than 20 valid aligned quarters.
+SWTX,SWTX has fewer than 20 valid aligned quarters.
+SXC,SXC has fewer than 20 valid aligned quarters.
+SYNH,SYNH has fewer than 20 valid aligned quarters.
+SYNL,SYNL has fewer than 20 valid aligned quarters.
+SYRS,SYRS has fewer than 20 valid aligned quarters.
+TA_delisted,TA_delisted has fewer than 20 valid aligned quarters.
+TALS,TALS has fewer than 20 valid aligned quarters.
+TAP,TAP has fewer than 20 valid aligned quarters.
+TAST,TAST has fewer than 20 valid aligned quarters.
+TAYD,TAYD has fewer than 20 valid aligned quarters.
+TBCP,TBCP has fewer than 20 valid aligned quarters.
+TBI,TBI has invalid entry EBITDA.
+TCDA,TCDA has fewer than 20 valid aligned quarters.
+TCON,TCON has fewer than 20 valid aligned quarters.
+TCRR,TCRR has fewer than 20 valid aligned quarters.
+TDG,TDG has fewer than 20 valid aligned quarters.
+TEAM,TEAM has fewer than 20 valid aligned quarters.
+TELL,TELL has fewer than 20 valid aligned quarters.
+TEN,TEN has fewer than 20 valid aligned quarters.
+TERN,TERN has invalid entry EBITDA.
+TESS,TESS has fewer than 20 valid aligned quarters.
+TFFP,TFFP has fewer than 20 valid aligned quarters.
+TGEN,TGEN has fewer than 20 valid aligned quarters.
+TGI,TGI has fewer than 20 valid aligned quarters.
+TGVC,TGVC has fewer than 20 valid aligned quarters.
+THCP,THCP has fewer than 20 valid aligned quarters.
+THMO,THMO has fewer than 20 valid aligned quarters.
+THRD,THRD has fewer than 20 valid aligned quarters.
+THRN,THRN has fewer than 20 valid aligned quarters.
+THRX,THRX has fewer than 20 valid aligned quarters.
+TIL,TIL has invalid entry EBITDA.
+TKAT,TKAT has fewer than 20 valid aligned quarters.
+TLF,TLF has fewer than 20 valid aligned quarters.
+TMKRU,TMKRU has fewer than 20 valid aligned quarters.
+TNDM,TNDM has invalid entry EBITDA.
+TPIC,TPIC has fewer than 20 valid aligned quarters.
+TPVG,TPVG has fewer than 20 valid aligned quarters.
+TRHC,TRHC has fewer than 20 valid aligned quarters.
+TRKA,TRKA has fewer than 20 valid aligned quarters.
+TROW,TROW has fewer than 20 valid aligned quarters.
+TRUE,TRUE has invalid entry EBITDA.
+TSBX,TSBX has fewer than 20 valid aligned quarters.
+TSP,TSP has fewer than 20 valid aligned quarters.
+TSRI,TSRI has fewer than 20 valid aligned quarters.
+TSVT,TSVT has fewer than 20 valid aligned quarters.
+TTCF,TTCF has fewer than 20 valid aligned quarters.
+TTGT,TTGT has fewer than 20 valid aligned quarters.
+TTOO,TTOO has fewer than 20 valid aligned quarters.
+TTWO,TTWO has invalid entry EBITDA.
+TUEM,TUEM has fewer than 20 valid aligned quarters.
+TVAC,TVAC has fewer than 20 valid aligned quarters.
+TWCB,TWCB has fewer than 20 valid aligned quarters.
+TWKS,TWKS has fewer than 20 valid aligned quarters.
+TWLVU,TWLVU has fewer than 20 valid aligned quarters.
+TWNK,TWNK has fewer than 20 valid aligned quarters.
+TWOU,TWOU has fewer than 20 valid aligned quarters.
+TWST,TWST has invalid entry EBITDA.
+U,U has invalid entry EBITDA.
+UAVS,UAVS has invalid entry EBITDA.
+UBA,UBA has fewer than 20 valid aligned quarters.
+UDMY,UDMY has fewer than 20 valid aligned quarters.
+UEC,UEC has fewer than 20 valid aligned quarters.
+UEPS,UEPS has fewer than 20 valid aligned quarters.
+UFS,UFS has fewer than 20 valid aligned quarters.
+UNFI,UNFI has fewer than 20 valid aligned quarters.
+UNIT,UNIT has fewer than 20 valid aligned quarters.
+UNTC,UNTC has fewer than 20 valid aligned quarters.
+UNVR,UNVR has fewer than 20 valid aligned quarters.
+UPS,UPS has fewer than 20 valid aligned quarters.
+UPST,UPST has fewer than 20 valid aligned quarters.
+USAP,USAP has fewer than 20 valid aligned quarters.
+USAU,USAU has fewer than 20 valid aligned quarters.
+USDP,USDP has fewer than 20 valid aligned quarters.
+USX,USX has fewer than 20 valid aligned quarters.
+VAPO,VAPO has fewer than 20 valid aligned quarters.
+VCSA,VCSA has fewer than 20 valid aligned quarters.
+VEC,VEC has fewer than 20 valid aligned quarters.
+VERV,VERV has fewer than 20 valid aligned quarters.
+VERY,VERY has fewer than 20 valid aligned quarters.
+VGZ,VGZ has fewer than 20 valid aligned quarters.
+VHC,VHC has invalid entry EBITDA.
+VIGL,VIGL has fewer than 20 valid aligned quarters.
+VINC,VINC has fewer than 20 valid aligned quarters.
+VIRX,VIRX has fewer than 20 valid aligned quarters.
+VIVE,VIVE has fewer than 20 valid aligned quarters.
+VIVO,VIVO has fewer than 20 valid aligned quarters.
+VLDR,VLDR has fewer than 20 valid aligned quarters.
+VMEO,VMEO has invalid entry EBITDA.
+VMW,VMW has fewer than 20 valid aligned quarters.
+VNOM,VNOM has fewer than 20 valid aligned quarters.
+VOXX,VOXX has fewer than 20 valid aligned quarters.
+VRA,VRA has invalid entry EBITDA.
+VRAY,VRAY has fewer than 20 valid aligned quarters.
+VRCA,VRCA has invalid entry EBITDA.
+VRNA,VRNA has fewer than 20 valid aligned quarters.
+VRTV,VRTV has fewer than 20 valid aligned quarters.
+VSTO,VSTO has fewer than 20 valid aligned quarters.
+VTYX,VTYX has fewer than 20 valid aligned quarters.
+VVNT,VVNT has fewer than 20 valid aligned quarters.
+VZIO,VZIO has fewer than 20 valid aligned quarters.
+W,W has invalid entry EBITDA.
+WBA,WBA has fewer than 20 valid aligned quarters.
+WEAV,WEAV has fewer than 20 valid aligned quarters.
+WELPP,WELPP has fewer than 20 valid aligned quarters.
+WERN,WERN has fewer than 20 valid aligned quarters.
+WFRD,WFRD has fewer than 20 valid aligned quarters.
+WIRE,WIRE has fewer than 20 valid aligned quarters.
+WISH,WISH has fewer than 20 valid aligned quarters.
+WRBY,WRBY has fewer than 20 valid aligned quarters.
+WRK,WRK has fewer than 20 valid aligned quarters.
+WSR,WSR has fewer than 20 valid aligned quarters.
+WTRH,WTRH has fewer than 20 valid aligned quarters.
+WWE,WWE has fewer than 20 valid aligned quarters.
+X,X has fewer than 20 valid aligned quarters.
+XLO,XLO has fewer than 20 valid aligned quarters.
+XM,XM has fewer than 20 valid aligned quarters.
+XPDB,XPDB has fewer than 20 valid aligned quarters.
+YELL,YELL has fewer than 20 valid aligned quarters.
+YMAB,YMAB has fewer than 20 valid aligned quarters.
+YTEN,YTEN has fewer than 20 valid aligned quarters.
+ZBH,ZBH has fewer than 20 valid aligned quarters.
+ZEN,ZEN has fewer than 20 valid aligned quarters.
+ZEV,ZEV has fewer than 20 valid aligned quarters.
+ZIMV,ZIMV has fewer than 20 valid aligned quarters.
+ZIVO,ZIVO has invalid entry EBITDA.
+ZOM,ZOM has fewer than 20 valid aligned quarters.
+ZS,ZS has invalid entry EBITDA.
+ZUO,ZUO has fewer than 20 valid aligned quarters.
+ZVO,ZVO has fewer than 20 valid aligned quarters.
+ZYNE,ZYNE has fewer than 20 valid aligned quarters.
+ZYXI,ZYXI has invalid entry EBITDA.

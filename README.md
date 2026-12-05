@@ -1,142 +1,99 @@
-# LSTM-Based Financial Forecasting and LBO Valuation
+# LBO Analytics Dashboard
+
+**AI-Powered Leveraged Buyout Analysis**
+
+A machine learning-based financial forecasting and leveraged buyout (LBO) valuation framework combining Long Short-Term Memory (LSTM) networks, Ridge Regression and a shared differentiable financial engine with an interactive Streamlit dashboard.
 
 ## 1. Project Overview
 
-This project develops a machine learning-based financial
-forecasting and Leveraged Buyout (LBO) valuation framework.
-
-Long Short-Term Memory (LSTM) serves as the primary
-forecasting model, while Ridge Regression serves as
-a linear benchmark.
-
-An interactive Streamlit dashboard allows users to
-evaluate hypothetical acquisitions, modify financing
-assumptions and compare model performance.
+The platform supports historical financial analysis, two-year operating forecasts, hypothetical acquisition valuation, scenario analysis and credit diagnostics. LSTM is the primary forecasting model; Ridge Regression provides a regularized linear benchmark.
 
 ## 2. Research Objective
 
-The objective is to investigate the application of
-LSTM networks in financial forecasting and LBO valuation,
-and compare their performance against a traditional
-linear forecasting approach.
+Investigate the application of LSTM networks to financial forecasting and LBO valuation, comparing their operating forecasts and valuation feasibility against a traditional linear approach.
 
-## 3. Dataset
+## 3. Dataset and Company Universe
 
-The framework evaluates 132 screened LBO candidates
-using historical quarterly financial information.
+| Category | Companies |
+|---|---:|
+| Total historical company datasets | 1,273 |
+| Eligible for model inputs | 312 |
+| Original screened LBO candidates | 132 |
+| Additional eligible companies | 180 |
+| Ineligible companies | 961 |
+| Input eligibility rate | 24.51% |
 
-Financial variables include:
+Historical quarterly financial variables include revenue, EBITDA, capital expenditure (CapEx), change in net working capital (NWC), and depreciation and amortization (D&A). The LSTM additionally incorporates macroeconomic features: interest rates, credit spreads, CPI and industrial production.
 
-- Revenue
-- EBITDA
-- Capital Expenditure (CapEx)
-- Net Working Capital (NWC)
-- Depreciation and Amortization (D&A)
+Financial data originates from SimFin and university-provided datasets; macroeconomic series are sourced from FRED. Applicable source attribution and redistribution terms remain in effect.
 
-The LSTM also incorporates macroeconomic features.
+The current input pipeline requires at least 20 valid aligned historical quarters, finite model inputs and positive entry EBITDA. The latest eight aligned quarters are used for forecasting. Eligibility does not establish acquisition suitability or forecast accuracy.
+
+The original screening universe is preserved separately. Additional eligible companies do not receive fabricated screening scores; unavailable screening metrics are displayed as N/A.
 
 ## 4. Model Architecture
 
-### Primary Model: LSTM
+- **LSTM:** learns temporal relationships from historical financial and macroeconomic inputs and generates two-year operating forecasts.
+- **Ridge Regression:** generates operating forecasts from historical financial inputs as a linear benchmark.
+- **Shared LBO engine:** translates both models' forecasts into hypothetical acquisition cash flows and equity returns using consistent financial mechanics.
 
-The LSTM model captures temporal relationships in
-historical financial and macroeconomic data to generate
-two-year operating forecasts.
-
-### Benchmark Model: Ridge Regression
-
-Ridge Regression provides a regularized linear
-forecasting benchmark using historical financial features.
-
-Both models feed their operating forecasts into a
-shared LBO valuation engine.
+The models use different input feature sets, limiting direct comparisons of architecture alone.
 
 ## 5. Financial Engine
 
-The differentiable LBO engine calculates:
+The PyTorch-based differentiable LBO engine calculates acquisition enterprise value, initial debt and equity, interest, taxes, net income, free cash flow, mandatory principal repayments, optional cash sweeps, retained cash, exit enterprise value, exit equity, IRR and MOIC.
 
-- Acquisition enterprise value
-- Initial debt and equity
-- Interest expense
-- Tax expense
-- Free cash flow
-- Mandatory debt repayments
-- Optional debt repayments
-- Accumulated cash
-- Exit enterprise value
-- Exit equity value
-- Internal Rate of Return (IRR)
-- Multiple on Invested Capital (MOIC)
+Interest is modeled using average beginning and ending debt balances through an iterative solver. The engine tracks operating cash shortfalls and missed mandatory repayments. Valuations are withheld when forecasts fail implemented economic plausibility or financial feasibility checks.
 
-The engine identifies operating cash shortfalls and
-missed mandatory debt repayments.
+Default assumptions:
 
-Valuations are withheld when forecasts fail basic
-economic plausibility or financial feasibility checks.
+| Assumption | Value |
+|---|---:|
+| Entry EV / EBITDA | 10x |
+| Initial debt / EBITDA | 3x |
+| Holding period | 2 years |
+| Corporate tax | 25% |
+| Mandatory annual amortization | 5% of initial debt, limited by outstanding debt |
+
+Interest rates are derived from historical macroeconomic inputs. Exit multiples follow the respective model assumptions. Entry and debt multiples are adjustable in the dashboard.
 
 ## 6. Interactive Dashboard
 
-The Streamlit dashboard consists of three main columns.
+| Module | Functionality |
+|---|---|
+| Overview | Historical financial metrics, screening score, investment highlights and acquisition structure |
+| Screening | Company universe statistics, original LBO candidate filters and dataset exports |
+| Forecasts | Historical trends, two-year operating forecasts and EBITDA margins |
+| LBO Model | Annual financial statement, debt schedule, cash flow and funding diagnostics |
+| Returns | Equity value creation waterfall, return targets and entry/exit multiple sensitivity |
+| Scenarios | Bull/base/bear stress tests and leverage sensitivity for both models |
+| Risk | Annual credit analysis, DSCR, interest coverage, leverage and funding shortfalls |
+| Model Comparison | Side-by-side returns, operating forecasts and forecast differences |
+| Research | Historical validation errors, original and expanded valuation coverage, methodology and limitations |
 
-### Company Overview
-
-- Historical financial metrics
-- LBO suitability score
-- Historical financial trends
-- Data coverage
-
-### LSTM Financial Analysis
-
-- Two-year operating forecasts
-- Projected IRR and MOIC
-- Projected EBITDA margins
-- Exit valuation
-- Equity investment growth
-- Debt repayment
-- Financial feasibility diagnostics
-
-### Model Comparison
-
-- Linear versus LSTM valuation results
-- Revenue forecast comparison
-- EBITDA forecast comparison
-- Historical validation performance
-- Valuation coverage comparison
-- Research limitations
-
-Users can modify the acquisition entry multiple
-and initial debt multiple through the sidebar.
+The sidebar supports three company filters: all 312 eligible companies, 132 screened candidates, and 180 additional eligible companies. Selected tables and analyses can be exported as CSV files.
 
 ## 7. Historical Validation Results
 
-Mean Absolute Error (MAE), where lower is better:
+Mean Absolute Error (MAE), based on 293 historical validation samples. Lower is better.
 
 | Metric | Ridge | LSTM |
 |---|---:|---:|
-| Revenue | 2614.61 | 1739.48 |
-| EBITDA | 780.70 | 610.08 |
-| CapEx | 223.77 | 482.99 |
-| NWC Ratio | 0.0722 | 0.1011 |
-| D&A | 84.86 | 364.43 |
+| Revenue | 2,614.61 | **1,739.48** |
+| EBITDA | 780.70 | **610.08** |
+| CapEx | **223.77** | 482.99 |
+| NWC ratio (percentage points) | **7.22** | 10.11 |
+| D&A | **84.86** | 364.43 |
 
-The historical validation results are based on
-293 validation samples.
+Financial amounts are in USD millions. NWC ratio MAE is expressed here in percentage points (original fractional errors: 0.07218 and 0.10113).
 
-LSTM achieves lower validation errors in Revenue
-and EBITDA forecasting.
-
-Ridge achieves lower validation errors in CapEx,
-NWC Ratio and D&A forecasting.
+LSTM achieves lower validation MAE for revenue and EBITDA; Ridge achieves lower MAE for CapEx, NWC ratio and D&A.
 
 ## 8. Valuation Coverage
 
-Both models were evaluated across 132 screened
-companies using the following assumptions:
+Fixed benchmark assumptions: 10x entry EV/EBITDA, 3x initial debt/EBITDA and a two-year holding period. The original benchmark records a 10x exit multiple; the expanded evaluation uses the respective model exit assumptions. These recorded results are independent of current sidebar settings.
 
-- Entry EV / EBITDA multiple: 10x
-- Debt / EBITDA multiple: 3x
-- Exit EV / EBITDA multiple: 10x
-- Holding period: 2 years
+### Original screened universe
 
 | Metric | Ridge | LSTM |
 |---|---:|---:|
@@ -146,138 +103,140 @@ companies using the following assumptions:
 | Financial distress | 2 | 96 |
 | Valuation coverage | 97.73% | 22.73% |
 
-Valuation coverage measures the proportion of
-scenarios passing the implemented financial checks.
-
-It does not establish forecasting or valuation accuracy.
-
-## 9. Demonstration Scenario
-
-The dashboard uses VEEV as its default demonstration
-company, with a 10x entry multiple and 3x debt multiple.
+### Expanded eligible universe
 
 | Metric | Ridge | LSTM |
 |---|---:|---:|
-| Projected IRR | 30.42% | 3.86% |
-| Projected MOIC | 1.70x | 1.08x |
+| Companies evaluated | 312 | 312 |
+| Valid valuations | 278 | 72 |
+| Forecast rejected | 1 | 29 |
+| Financial distress | 33 | 211 |
+| Valuation coverage | 89.10% | 23.08% |
 
-Both models pass the basic financial checks in
-this hypothetical acquisition scenario.
+All 312 company evaluations completed without unexpected backend runtime errors in the recorded local test. The expanded universe includes the original screened candidates and is not an independent holdout sample.
+
+Valuation coverage measures acceptance by the implemented checks, not forecasting or valuation accuracy. Financial distress refers to the hypothetical acquisition, not the actual company.
+
+## 9. Demonstration Scenarios
+
+At 10x entry and 3x initial debt multiples:
+
+| Company | Model | Projected IRR | Projected MOIC |
+|---|---|---:|---:|
+| VEEV (screened) | Ridge | 30.42% | 1.70x |
+| VEEV (screened) | LSTM | 3.86% | 1.08x |
+| AAPL (additional eligible) | Ridge | 14.24% | 1.30x |
+| AAPL (additional eligible) | LSTM | 2.85% | 1.06x |
+
+Both models pass the implemented checks for these demonstration scenarios. These are hypothetical transactions, not actual acquisition returns or evidence that the companies can be acquired on the modeled terms.
 
 ## 10. Project Structure
 
 ```text
-LBO-main/
+lbo-analytics/
+├── .streamlit/
+│   └── config.toml
 ├── Data/
 │   ├── raw/
+│   │   ├── companies/
+│   │   └── macro/
 │   └── processed/
+│       ├── screened_lbo_candidates.csv
+│       ├── eligible_companies.csv
+│       └── rejected_companies.csv
 ├── models/
 │   ├── best_lbo_forecaster.pt
-│   ├── ridge_financial_model.joblib
-│   └── ridge_lbo_model.joblib
+│   └── ridge_financial_model.joblib
 ├── src/
 │   ├── data_loader.py
 │   ├── lstm_model.py
 │   ├── lbo_engine.py
-│   ├── lbo_engine_original.py
 │   ├── predictor.py
 │   ├── train_ridge.py
 │   ├── train_ridge_financial.py
-│   └── lbo_financial_modeling.ipynb
+│   └── validate_universe.py
 ├── app.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
+This is the intended deployment structure. Original SimFin extracts, training tensors, legacy model artifacts, research notebook, local environments and backups are excluded. The deployment package supports inference; full training reproduction may require excluded research materials.
+
 ## 11. Installation
 
-Development environment:
+Tested Windows development environment: Python 3.13.7, PyTorch 2.15.0 CPU, Streamlit 1.68.0, pandas 3.1.2, NumPy 2.5.5 and scikit-learn 1.9.1.
 
-- Python 3.13.7
-- PyTorch 2.15.0 CPU
-- Streamlit 1.68.0
-- Pandas 3.1.2
-- NumPy 2.5.5
-- Scikit-learn 1.9.1
+Clone the repository (access is required while private):
 
-Open a terminal in the project directory.
-
-Create a virtual environment:
-
-```cmd
+```bash
+git clone https://github.com/irfanullak2/lbo-analytics.git
+cd lbo-analytics
 python -m venv .venv
 ```
 
-Activate the virtual environment on Windows:
+Activate on Windows CMD:
 
 ```cmd
 .venv\Scripts\activate
 ```
 
-Install the required dependencies:
+On Linux/macOS:
 
-```cmd
-python -m pip install -r requirements.txt
+```bash
+source .venv/bin/activate
 ```
 
-The project requires the supplied historical data
-and trained model files.
+Install and check dependencies:
 
-## 12. Running the Application
+```bash
+python -m pip install -r requirements.txt
+python -m pip check
+```
 
-Launch the Streamlit dashboard:
+The application requires the supplied historical data, eligible company list and trained model files. A clean Windows environment installation was successfully tested before the universe expansion; Linux compatibility remains to be verified.
 
-```cmd
+## 12. Running and Deployment
+
+Launch locally:
+
+```bash
 python -m streamlit run app.py
 ```
 
-Open the application in your browser:
+Open http://localhost:8501 and select a company universe, ticker and financing assumptions.
 
-http://localhost:8501
+To regenerate the eligibility datasets from the project root:
 
-Select a company and adjust the financing assumptions
-to explore the projected acquisition results.
+```bash
+python -m src.validate_universe
+```
+
+For Streamlit Community Cloud, configure the GitHub repository, branch `main`, entry point `app.py` and a compatible Python 3.13 environment. Verify dependency installation, model loading, financial results and application controls after deployment. Cloud deployment has not yet been verified.
 
 ## 13. Research Limitations
 
-- Forecasts depend on historical data rather than
-  live market information.
-
-- The LSTM and Ridge models use different input
-  feature sets, limiting direct architectural comparisons.
-
-- LSTM demonstrates limited valuation coverage under
-  the tested financing assumptions.
-
-- Lower forecasting errors do not necessarily imply
-  more accurate investment return predictions.
-
-- Financial distress refers to the hypothetical
-  acquisition, not the actual financial condition
-  of the company.
-
-- The financial engine uses simplified taxation,
-  financing and exit assumptions.
-
-- The causes of low LSTM valuation coverage require
-  further investigation.
-
-- Clean-environment installation remains to be verified.
+- Historical data is not live market data.
+- Only 312 of 1,273 datasets satisfy the current input requirements.
+- The models use different feature sets, limiting architectural comparisons.
+- LSTM valuation coverage remains low under the tested assumptions.
+- Lower forecasting MAE does not establish more accurate investment returns.
+- Expanded valuation coverage is not an independent out-of-sample accuracy test.
+- Financing, taxation, cash sweeps and exit assumptions are simplified.
+- Additional eligible companies are not necessarily suitable LBO targets; screening metrics and historical metric definitions may differ across groups.
+- Credit ratios are diagnostic indicators, not credit ratings or lender covenant tests.
+- Scenario shocks are illustrative and do not have assigned probabilities.
+- Cloud compatibility and exhaustive interactive testing remain outstanding.
 
 ## 14. Future Improvements
 
-- Improve LSTM cash flow forecasting.
-- Introduce economically constrained forecasts.
-- Investigate alternative model architectures.
-- Expand historical data coverage.
-- Perform additional out-of-sample validation.
-- Introduce more detailed financing scenarios.
-- Evaluate projected valuations against actual outcomes.
+- Improve LSTM cash flow forecasting and introduce economically constrained forecasts.
+- Investigate alternative architectures and comparable feature sets.
+- Expand historical data coverage and assess missing-data limitations.
+- Perform additional out-of-sample validation and compare projected valuations with actual outcomes.
+- Introduce more detailed financing structures and credit assumptions.
+- Investigate the causes of low LSTM valuation coverage.
 
 ## 15. Disclaimer
 
-This project is intended for academic research and
-educational purposes. Model-generated forecasts and
-hypothetical investment returns do not guarantee
-actual financial performance.
+This project is intended for research and educational purposes. Model-generated forecasts and hypothetical investment returns do not guarantee actual financial performance and are not investment recommendations.
