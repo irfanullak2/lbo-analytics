@@ -3,8 +3,12 @@ import pandas as pd
 import numpy as np
 import altair as alt
 from pathlib import Path
-from src.predictor import load_models, compare_models, calculate_lbo_returns
+from src.predictor_experiment import load_models, compare_models, calculate_lbo_returns
 import torch
+from io import BytesIO
+from src.upload_data_loader import create_upload_template, read_uploaded_file, prepare_uploaded_inputs
+from src.predictor_experiment import predict_persistence, predict_ridge, predict_lstm
+from src.lbo_scoring import calculate_fit_score
 
 st.set_page_config(page_title='LBO Analytics', layout='wide', initial_sidebar_state='expanded')
 st.markdown('''<style>
@@ -21,12 +25,12 @@ def get_models():
 
 @st.cache_data
 def get_candidates():
-    return pd.read_csv(ROOT / 'Data/processed/screened_lbo_candidates.csv')
+    return pd.read_csv(ROOT / 'Data/processed/experiment/screened_lbo_candidates.csv', dtype={'Ticker': str})
 
 @st.cache_data
 def get_universe():
-    eligible = pd.read_csv(ROOT / 'Data/processed/eligible_companies.csv', dtype={'Ticker': str})
-    rejected = pd.read_csv(ROOT / 'Data/processed/rejected_companies.csv', dtype={'Ticker': str})
+    eligible = pd.read_csv(ROOT / 'Data/processed/experiment/categorized_universe.csv', dtype={'Ticker': str})
+    rejected = pd.read_csv(ROOT / 'Data/processed/experiment/rejected_companies.csv', dtype={'Ticker': str})
     return eligible, rejected
 
 def percent_points(v, places=1):
@@ -46,7 +50,7 @@ def additional_metrics(history):
     margins = h.loc[h['Revenue']>0, 'EBITDA'] / h.loc[h['Revenue']>0, 'Revenue'] * 100
     return {'LTM_Revenue_M': revenue, 'LTM_EBITDA_M': ebitda,
             'EBITDA_Margin_Pct': ebitda/revenue*100 if revenue>0 else np.nan,
-            'LBO_Fit_Score': np.nan, 'Cash_Conversion_Pct': np.nan,
+            'LBO_Fit_Score': np.nan, 'Cash_Conversion_Pct': (ebitda-float(recent['CapEx'].sum()))/ebitda*100 if ebitda>0 else np.nan,
             'Rev_CAGR_Pct': cagr, 'Margin_Volatility_Pct': float(margins.std(ddof=0)) if len(margins)>1 else np.nan}
 
 def money(v):
@@ -75,6 +79,8 @@ def valid(r):
             and np.isfinite(r['IRR']) and np.isfinite(r['MOIC']))
 
 def status(r):
+    if r.get('Status') == 'Rejected':
+        return 'Forecast rejected'
     if r['Diagnostics'] is None:
         return 'Forecast rejected'
     if r['Diagnostics']['Financial_Distress']:
@@ -95,7 +101,7 @@ def bars(df, category, value, series=None, order=None):
         y=alt.Y(value+':Q', title='USD millions' if value=='Value' else 'Companies', axis=alt.Axis(format=',.2f' if value=='Value' else ',.0f')),
         tooltip=[alt.Tooltip(c+':Q', format=',.2f' if value != 'Count' else ',.0f') if c == value else alt.Tooltip(c+':N') for c in df.columns])
     if series:
-        base = base.encode(xOffset=series+':N', color=alt.Color(series+':N', scale=alt.Scale(domain=['Ridge','LSTM'], range=[SLATE,BLUE]), title=None))
+        base = base.encode(xOffset=series+':N', color=alt.Color(series+':N', scale=alt.Scale(domain=['Ridge','LSTM','Persistence'], range=[SLATE,BLUE,GREEN]), title=None))
     else:
         base = base.encode(color=alt.value(BLUE))
     st.altair_chart(base.properties(height=260), width='stretch')
@@ -120,23 +126,63 @@ universes = {f'All eligible companies ({len(all_tickers)})': all_tickers,
              f'Additional eligible companies ({len(additional_tickers)})': additional_tickers}
 with st.sidebar:
     st.header('Deal configuration')
-    universe = st.selectbox('Company universe', list(universes))
-    tickers = universes[universe]
-    if not tickers:
-        st.info('No eligible companies in this universe.')
-        st.stop()
-    ticker = st.selectbox('Company', tickers, index=tickers.index('VEEV') if 'VEEV' in tickers else 0, key=f'company_{universe}')
+    source = st.radio('Company data source', ['Existing company database', 'Upload your own company'])
+    custom = source == 'Upload your own company'
+    uploaded_inputs = None
+    if not custom:
+        universe = st.selectbox('Company universe', list(universes))
+        tickers = universes[universe]
+        if not tickers:
+            st.info('No eligible companies in this universe.')
+            st.stop()
+        ticker = st.selectbox('Company', tickers, index=tickers.index('VRSN') if 'VRSN' in tickers else 0, key=f'company_{universe}')
+    else:
+        ticker = st.text_input('Company name', value='Custom Company', max_chars=100).strip() or 'Custom Company'
+        st.caption('Use quarterly standalone financial amounts in USD millions. Positive Delta_NWC is a cash outflow. D&A and CapEx are non-negative.')
+        template = create_upload_template()
+        st.download_button('Download example CSV', template.to_csv(index=False), 'company_financials.csv', 'text/csv')
+        excel = BytesIO()
+        template.to_excel(excel, index=False, engine='openpyxl')
+        st.download_button('Download example Excel', excel.getvalue(), 'company_financials.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        st.caption('Templates contain fictional example data. Replace all values and dates with your own. Minimum 8 consecutive quarters.')
+        uploaded = st.file_uploader('Upload financial data', type=['csv','xlsx'], key='custom_financials')
+        confirmed = st.checkbox('I confirm these are quarterly USD millions and I am authorized to upload this data.')
+        if uploaded is None or not confirmed:
+            st.info('Upload a file and confirm the units to generate analysis.')
+            st.stop()
+        if uploaded.size > 5 * 1024 * 1024:
+            st.error('Please upload a file smaller than 5 MB.')
+            st.stop()
+        try:
+            raw = read_uploaded_file(uploaded)
+            uploaded_inputs = prepare_uploaded_inputs(raw, ticker)
+        except Exception as exc:
+            st.error(f'Unable to validate financial data: {exc}')
+            st.stop()
+        st.success('Financial inputs validated.')
+        with st.expander('Preview aligned financial inputs'):
+            st.dataframe(uploaded_inputs['history'], width='stretch')
+        st.caption('Analysis updates automatically. Uploaded companies are not added to the database or research results. Avoid uploading confidential data to public deployments.')
     st.divider()
     entry = st.slider('Entry EV / EBITDA', 6.0, 20.0, 10.0, 0.5, format='%gx')
     debt = st.slider('Debt / EBITDA', 0.0, min(8.0, entry-0.5), 3.0, 0.5, format='%gx')
     st.caption('Two-year holding period · 25% tax · 5% mandatory annual amortization (engine defaults).')
 
 ridge_model, lstm_model, engine = get_models()
-results = compare_models(ticker, ridge_model, lstm_model, engine, entry_multiple=entry, debt_multiple=debt)
-lstm, ridge = results['LSTM'], results['Ridge']
+if custom:
+    inputs = uploaded_inputs
+    results = {'Ticker': ticker, 'Entry_Revenue': inputs['entry_revenue'].item(),
+               'Entry_EBITDA': inputs['entry_ebitda'].item(), 'Interest_Rate': inputs['interest_rate'].item(),
+               'History': inputs['history']}
+    forecasts = {'Persistence': predict_persistence(inputs), 'Ridge': predict_ridge(ridge_model, inputs), 'LSTM': predict_lstm(lstm_model, inputs)}
+    for name, operating in forecasts.items():
+        results[name] = {'Forecast': operating, **calculate_lbo_returns(engine, operating, inputs, entry, debt)}
+else:
+    results = compare_models(ticker, ridge_model, lstm_model, engine, entry_multiple=entry, debt_multiple=debt)
+lstm, ridge, persistence = results['LSTM'], results['Ridge'], results['Persistence']
 f = lstm['Forecast']; d = lstm['Diagnostics']; ok = valid(lstm)
 history = results['History']
-is_screened = ticker in screened_tickers
+is_screened = not custom and ticker in screened_tickers
 company = candidates.loc[candidates['Ticker'].astype(str)==ticker].iloc[0] if is_screened else additional_metrics(history)
 ev = results['Entry_EBITDA'] * entry
 initial_debt = results['Entry_EBITDA'] * debt
@@ -151,18 +197,67 @@ with st.sidebar:
     st.write(f'LSTM exit multiple: **{leverage(f["Exit_Multiple"])}**')
     st.write(f'Ridge exit multiple: **{leverage(ridge["Forecast"]["Exit_Multiple"])}**')
     st.progress(float(debt/entry), text=f'Debt {compact(100*debt/entry, 2)}% · Equity {compact(100*(1-debt/entry), 2)}%')
-    st.caption('Historical financial data')
+    st.caption(f'Financial history ends: {history.index.max():%Y-%m-%d} · Not live data')
 
 st.title('LBO Analytics Dashboard')
-st.caption('AI-Powered Leveraged Buyout Analysis')
+st.caption('Experimental leveraged buyout analysis · historical data')
 overview, screening, forecast, valuation, returns, scenarios, risk, comparison, research = st.tabs(['Overview','Screening','Forecasts','LBO Model','Returns','Scenarios','Risk','Model Comparison','Research'])
 
 with overview:
     st.subheader(f'Company overview · {ticker}')
-    cards([('LTM Revenue',money(company['LTM_Revenue_M'])),('LTM EBITDA',money(company['LTM_EBITDA_M'])),('Historical EBITDA Margin',percent_points(company['EBITDA_Margin_Pct'])),('LBO Fit Score',f"{compact(company['LBO_Fit_Score'])}/100" if is_screened else "N/A")])
-    st.caption('Original screened LBO candidate' if is_screened else 'Additional eligible company · not assigned an original screening score. Historical margin uses latest four aligned quarters.')
+    st.caption(f'Financial history ends {history.index.max():%Y-%m-%d}; hypothetical forecasts, not live valuations.')
+    fit_result = None
+    fit_error = None
+    score_label = 'LBO Fit Score'
+    score_value = 'N/A'
+    if is_screened:
+        score_value = f"{compact(company['LBO_Fit_Score'])}/100"
+    else:
+        try:
+            fit_result = calculate_fit_score(history)
+            score_label = fit_result['Score_Type']
+            score_value = f"{fit_result['LBO_Fit_Score']:.1f}/100"
+        except (ValueError, OSError) as error:
+            fit_error = str(error)
+
+    cards([('LTM Revenue', money(company['LTM_Revenue_M'])),
+           ('LTM EBITDA', money(company['LTM_EBITDA_M'])),
+           ('Historical EBITDA Margin', percent_points(company['EBITDA_Margin_Pct'])),
+           (score_label, score_value)])
+    if is_screened:
+        st.caption('Screened LBO candidate · Original screening score retained.')
+    elif custom:
+        st.caption('Uploaded company · Not included in existing candidate rankings. Margin uses latest four aligned quarters.')
+    else:
+        st.caption('Additional eligible company · Margin uses latest four aligned quarters.')
+
+    if fit_result is not None:
+        st.caption(f"Benchmarked against {fit_result['Reference_Companies']} screened companies using {fit_result['Historical_Quarters']} consecutive historical quarters.")
+        if fit_result['Historical_Quarters'] < 20:
+            st.caption('Preliminary score: shorter history is not directly comparable with full screening scores.')
+        with st.expander('LBO Fit Score breakdown'):
+            labels = {'Cash_Conversion_Pct': 'Cash conversion',
+                      'Margin_Volatility_Pct': 'Margin stability',
+                      'Rev_CAGR_Pct': 'Revenue growth',
+                      'EBITDA_Margin_Pct': 'EBITDA margin'}
+            weights = {'Cash_Conversion_Pct': 35, 'Margin_Volatility_Pct': 30,
+                       'Rev_CAGR_Pct': 20, 'EBITDA_Margin_Pct': 15}
+            for metric, maximum in weights.items():
+                points = fit_result['Score_Components'][metric]
+                st.progress(float(np.clip(points / maximum, 0, 1)),
+                            text=f'{labels[metric]}: {points:.2f} / {maximum}')
+                st.caption(f"Underlying metric: {fit_result['Metrics'][metric]:.2f}%")
+            if fit_result['Meets_Screening_Requirements']:
+                st.success('Meets the financial screening requirements; no database rank assigned.')
+            else:
+                st.caption('Does not meet all full screening requirements:')
+                for reason in fit_result['Screening_Reasons']:
+                    st.write(f'- {reason}')
+            st.caption('Relative financial suitability indicator, not a probability of investment success. Scoring uses mean quarterly margin and sample margin volatility over the consecutive history.')
+    elif fit_error:
+        st.caption(f'Fit score unavailable: {fit_error}')
     st.subheader('Investment highlights')
-    st.caption('Primary LSTM model · Two-year projection')
+    st.caption('Residual LSTM V2 · Two-year projection')
     cards([('Projected IRR',pct(lstm['IRR']) if ok else 'N/A'),('Projected MOIC',multiple(lstm['MOIC']) if ok else 'N/A'),('Debt Reduction',pct(reduction)),('Financial Checks',status(lstm))])
     show_status(lstm)
     st.subheader('Acquisition structure')
@@ -171,16 +266,17 @@ with overview:
     st.caption(f'{leverage(entry)} entry · {leverage(debt)} debt · {leverage(f["Exit_Multiple"])} LSTM exit')
 
 with screening:
+    if custom: st.info('Uploaded company is not ranked. The following screening results refer only to the existing database.')
     st.subheader('Company universe')
     cards([('Total datasets',f'{len(all_tickers)+len(rejected):,}'),('Eligible',len(all_tickers)),('Screened',len(screened_eligible)),('Additional eligible',len(additional_tickers))])
     st.caption(f'{len(rejected):,} datasets did not pass input eligibility checks. Eligibility does not establish acquisition suitability.')
     with st.expander('Explore eligible company universe'):
-        universe_table = eligible[['Ticker']].copy()
+        universe_table = eligible[['Ticker','Latest_Quarter']].copy()
         universe_table['Category'] = np.where(universe_table['Ticker'].isin(screened_tickers),'Screened LBO candidate','Additional eligible')
         st.dataframe(universe_table,hide_index=True,width='stretch')
         st.download_button('Export eligible universe',universe_table.to_csv(index=False),'eligible_companies.csv','text/csv')
     st.subheader('Screened LBO candidates')
-    st.caption(f'{len(screened_tickers)} unique companies · Original historical screening, not an investment recommendation')
+    st.caption(f'{len(screened_tickers)} unique companies · Recalculated historical screening, not an investment recommendation')
     with st.expander('Screening filters', expanded=True):
         query = st.text_input('Filter by ticker', placeholder='e.g. VEEV')
         a,b,c = st.columns(3)
@@ -200,7 +296,7 @@ with screening:
 with forecast:
     st.subheader('Historical financial performance')
     cards([('Cash Conversion',percent_points(company['Cash_Conversion_Pct'])),('Revenue CAGR',percent_points(company['Rev_CAGR_Pct'])),('Margin Volatility',percent_points(company['Margin_Volatility_Pct'],2)),('Historical Quarters',str(len(history)))])
-    if not is_screened: st.caption('Cash conversion is unavailable outside the original screening dataset. CAGR uses first and last four-quarter revenue totals with consecutive quarters; margin volatility is population standard deviation of positive-revenue quarterly EBITDA margins.')
+    if not is_screened: st.caption('Cash conversion is the LTM (EBITDA minus CapEx) / EBITDA proxy. CAGR uses first and last four-quarter revenue totals with consecutive quarters; margin volatility is population standard deviation of positive-revenue quarterly EBITDA margins.')
     st.caption(f'{history.index.min():%b %Y} – {history.index.max():%b %Y} · Quarterly financials, USD millions')
     hist = history[['Revenue','EBITDA']].copy().sort_index().rename_axis('Date').reset_index()
     lines(hist,'Date',temporal=True)
@@ -235,7 +331,7 @@ with valuation:
     else:
         cards([('Operating Cash Shortfall',money(d['Operating_Shortfall'])),('Missed Mandatory Repayments',money(d['Mandatory_Shortfall']))])
         if d['Financial_Distress']: st.error('Projected cash flows cannot support the selected deal structure.')
-        else: st.success('No funding shortfalls detected.')
+        else: st.caption('No funding shortfalls detected; other valuation checks may still fail.')
 
     st.subheader('Annual LBO financial statement')
     annual = lstm.get('Annual_Schedule')
@@ -243,7 +339,7 @@ with valuation:
         st.info('Annual statement unavailable: forecast rejected.')
     else:
         if not ok:
-            st.warning('Conditional projections only. Funding shortfalls are unresolved; subsequent balances do not represent a funded deal.')
+            st.warning('Conditional projections only. Valuation checks failed; subsequent balances do not establish a funded deal.')
         schedule = pd.DataFrame(annual).set_index('Year')
         fields = {'Revenue':'Revenue','EBITDA':'EBITDA','DA':'D&A','EBIT':'EBIT','Interest_Expense':'Interest expense','EBT':'Earnings before tax','Taxes':'Taxes','Net_Income':'Net income','CapEx':'Capital expenditure','Delta_NWC':'Change in NWC','Free_Cash_Flow':'Free cash flow','Beginning_Debt':'Beginning debt','Mandatory_Required':'Mandatory principal due','Mandatory_Paid':'Mandatory principal paid','Optional_Repayment':'Optional repayment','Ending_Debt':'Ending debt','Beginning_Cash':'Beginning cash','Ending_Cash':'Ending cash','Operating_Shortfall':'Operating shortfall','Mandatory_Shortfall':'Missed principal'}
         statement = schedule[list(fields)].rename(columns=fields).T
@@ -359,17 +455,17 @@ with scenarios:
 
     st.divider()
     st.subheader('Leverage sensitivity')
-    st.caption('Both models use the same entry multiple and interest rate; each retains its own exit multiple and operating forecasts. N/A denotes withheld returns.')
+    st.caption('All three models use the same entry multiple and interest rate; each retains its own exit multiple and operating forecasts. N/A denotes withheld returns.')
     lev_rows=[]
     inputs={'entry_ebitda':torch.tensor([results['Entry_EBITDA']],dtype=torch.float32),'interest_rate':torch.tensor([results['Interest_Rate']],dtype=torch.float32)}
     for lev in np.arange(0,min(8.,entry-.5)+.01,.5):
-        for name,model_result in [('LSTM',lstm),('Ridge',ridge)]:
+        for name,model_result in [('LSTM',lstm),('Ridge',ridge),('Persistence',persistence)]:
             rr=calculate_lbo_returns(engine,model_result['Forecast'],inputs,entry,float(lev))
             dd=rr['Diagnostics'] or {}
             lev_rows.append({'Debt multiple':float(lev),'Model':name,'IRR (%)':rr['IRR']*100 if valid(rr) else None,'MOIC':rr['MOIC'] if valid(rr) else None,'Operating shortfall ($M)':dd.get('Operating_Shortfall'),'Missed principal ($M)':dd.get('Mandatory_Shortfall'),'Status':status(rr)})
     lev_df=pd.DataFrame(lev_rows)
     highest=[]
-    for name in ['LSTM','Ridge']:
+    for name in ['LSTM','Ridge','Persistence']:
         passed=lev_df[(lev_df.Model==name)&(lev_df.Status=='Passed')]
         highest.append((name+' highest tested feasible leverage',leverage(passed['Debt multiple'].max()) if not passed.empty else 'N/A'))
     cards(highest)
@@ -379,7 +475,7 @@ with scenarios:
             chart_data = lev_df.copy()
             chart_data[metric] = pd.to_numeric(chart_data[metric],errors='coerce')
             chart_data['Segment'] = chart_data.groupby('Model')[metric].transform(lambda v: v.isna().cumsum())
-            base = alt.Chart(chart_data).encode(x=alt.X('Debt multiple:Q',axis=alt.Axis(format='.1~f')),y=alt.Y(metric+':Q',axis=alt.Axis(format='.2~f')),color=alt.Color('Model:N',scale=alt.Scale(domain=['Ridge','LSTM'],range=[SLATE,BLUE])),tooltip=['Model',alt.Tooltip('Debt multiple:Q',format='.1~f'),alt.Tooltip(metric+':Q',format='.2f'),'Status'])
+            base = alt.Chart(chart_data).encode(x=alt.X('Debt multiple:Q',axis=alt.Axis(format='.1~f')),y=alt.Y(metric+':Q',axis=alt.Axis(format='.2~f')),color=alt.Color('Model:N',scale=alt.Scale(domain=['Ridge','LSTM','Persistence'],range=[SLATE,BLUE,GREEN])),tooltip=['Model',alt.Tooltip('Debt multiple:Q',format='.1~f'),alt.Tooltip(metric+':Q',format='.2f'),'Status'])
             curve = base.mark_line(point=True).encode(detail='Segment:N',order='Debt multiple:Q')
             selected = alt.Chart(pd.DataFrame({'Selected':[debt]})).mark_rule(color='#F59E0B',strokeDash=[5,4]).encode(x='Selected:Q',tooltip=[alt.Tooltip('Selected:Q',title='Selected leverage',format='.1~f')])
             st.altair_chart((curve+selected).properties(height=260),width='stretch')
@@ -420,18 +516,18 @@ with risk:
 
 
 with comparison:
-    st.subheader('Primary model vs. linear benchmark')
+    st.subheader('Residual LSTM vs. Ridge and Persistence')
     rows=[]
-    for name,r in [('LSTM',lstm),('Ridge',ridge)]:
+    for name,r in [('LSTM',lstm),('Ridge',ridge),('Persistence',persistence)]:
         rows.append({'Model':name,'IRR':pct(r['IRR']) if valid(r) else 'N/A','MOIC':multiple(r['MOIC']) if valid(r) else 'N/A','Status':status(r)})
     st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
-    for name,r in [('LSTM',lstm),('Ridge',ridge)]:
+    for name,r in [('LSTM',lstm),('Ridge',ridge),('Persistence',persistence)]:
         for warning in r['Warnings']: st.caption(f'{name}: {warning}')
     st.caption('Raw operating forecasts are shown even when valuation is withheld.')
     for metric,col in zip(['Revenue','EBITDA'],st.columns(2)):
         with col:
             st.subheader(f'{metric} forecast')
-            data=pd.DataFrame({'Year':['Year 1','Year 2'],'Ridge':ridge['Forecast'][metric],'LSTM':f[metric]}).melt(id_vars='Year',var_name='Model',value_name='Value')
+            data=pd.DataFrame({'Year':['Year 1','Year 2'],'Ridge':ridge['Forecast'][metric],'LSTM':f[metric],'Persistence':persistence['Forecast'][metric]}).melt(id_vars='Year',var_name='Model',value_name='Value')
             bars(data,'Year','Value','Model',['Year 1','Year 2'])
 
     st.divider()
@@ -441,40 +537,50 @@ with comparison:
         for i in range(len(f['Revenue'])):
             scale=100 if key=='NWC_Ratio' else 1
             lv=float(f[key][i])*scale; rv=float(ridge['Forecast'][key][i])*scale
-            comparison_rows.append({'Metric':label,'Year':f'Year {i+1}','LSTM':lv,'Ridge':rv,'LSTM - Ridge':lv-rv,'Difference (%)':(lv-rv)/abs(rv)*100 if rv!=0 and key!='NWC_Ratio' else None})
+            comparison_rows.append({'Metric':label,'Year':f'Year {i+1}','LSTM':lv,'Ridge':rv,'Persistence':float(persistence['Forecast'][key][i])*scale,'LSTM - Ridge':lv-rv,'Difference (%)':(lv-rv)/abs(rv)*100 if rv!=0 and key!='NWC_Ratio' else None})
     full=pd.DataFrame(comparison_rows)
-    st.dataframe(full.assign(**{c:full[c].map(lambda v: 'N/A' if pd.isna(v) or not np.isfinite(v) else f'{v:,.2f}') for c in ['LSTM','Ridge','LSTM - Ridge','Difference (%)']}),hide_index=True,width='stretch')
+    st.dataframe(full.assign(**{c:full[c].map(lambda v: 'N/A' if pd.isna(v) or not np.isfinite(v) else f'{v:,.2f}') for c in ['LSTM','Ridge','Persistence','LSTM - Ridge','Difference (%)']}),hide_index=True,width='stretch')
     st.caption('USD millions except NWC ratio, whose absolute difference is in percentage points. Relative differences use absolute Ridge values; undefined differences are N/A. Differences are not forecast errors.')
     metric_choice=st.selectbox('Compare forecast variable',full.Metric.unique(),key='compare_all_metrics')
-    plot=full[full.Metric==metric_choice].melt(id_vars='Year',value_vars=['LSTM','Ridge'],var_name='Model',value_name='Value')
-    st.altair_chart(alt.Chart(plot).mark_bar().encode(x=alt.X('Year:N',sort=None,axis=alt.Axis(labelAngle=0),title=None),xOffset='Model:N',y=alt.Y('Value:Q',title='Percent' if metric_choice=='NWC ratio (%)' else 'USD millions',axis=alt.Axis(format=',.2~f')),color=alt.Color('Model:N',scale=alt.Scale(domain=['Ridge','LSTM'],range=[SLATE,BLUE])),tooltip=['Year','Model',alt.Tooltip('Value:Q',format=',.2f')]).properties(height=260),width='stretch')
+    plot=full[full.Metric==metric_choice].melt(id_vars='Year',value_vars=['LSTM','Ridge','Persistence'],var_name='Model',value_name='Value')
+    st.altair_chart(alt.Chart(plot).mark_bar().encode(x=alt.X('Year:N',sort=None,axis=alt.Axis(labelAngle=0),title=None),xOffset='Model:N',y=alt.Y('Value:Q',title='Percent' if metric_choice=='NWC ratio (%)' else 'USD millions',axis=alt.Axis(format=',.2~f')),color=alt.Color('Model:N',scale=alt.Scale(domain=['Ridge','LSTM','Persistence'],range=[SLATE,BLUE,GREEN])),tooltip=['Year','Model',alt.Tooltip('Value:Q',format=',.2f')]).properties(height=260),width='stretch')
     st.download_button('Export complete model comparison',full.to_csv(index=False),f'{ticker}_model_comparison.csv','text/csv')
 
 with research:
-    st.subheader('Historical validation performance')
-    st.caption('293 historical validation samples · Mean absolute error (lower is better)')
-    validation=pd.DataFrame({'Metric':['Revenue','EBITDA','CapEx','NWC Ratio','D&A'],'Ridge':[2614.61,780.70,223.77,.07218,84.86],'LSTM':[1739.48,610.08,482.99,.10113,364.43]})
-    st.dataframe(validation.style.highlight_min(subset=['Ridge','LSTM'],axis=1,color='#166534').format({'Ridge':'{:,.2f}','LSTM':'{:,.2f}'}),hide_index=True,width='stretch')
-    st.write('LSTM has lower validation MAE for revenue and EBITDA; Ridge has lower MAE for CapEx, NWC ratio and D&A.')
-    st.subheader('Model valuation coverage')
-    st.caption('Fixed historical benchmark · 132 candidates · 10x entry · 3x debt · 2 years. Independent of sidebar settings.')
-    cards([('Ridge Coverage','97.73%'),('LSTM Coverage','22.73%')])
-    coverage=pd.DataFrame({'Outcome':['Valid','Rejected','Distress'],'Ridge':[129,1,2],'LSTM':[30,6,96]})
-    bars(coverage.melt(id_vars='Outcome',var_name='Model',value_name='Count'),'Outcome','Count','Model',['Valid','Rejected','Distress'])
+    st.subheader('Independent company-level forecasting evaluation')
+    st.caption('272 test samples from 65 unseen companies; zero company overlap. Two annual forecasts per sample. Not a time-held-out test.')
+    research_dir = ROOT / 'Data/processed/experiment'
+    metrics = pd.read_csv(research_dir / 'final_test_metrics.csv')
+    metric = st.selectbox('Forecast error metric', ['MAE','RMSE','R2'], key='research_metric')
+    table = metrics.pivot(index='Variable', columns='Model', values=metric)
+    st.dataframe(table.style.format('{:,.4f}'), width='stretch')
+    st.altair_chart(alt.Chart(metrics).mark_bar().encode(x=alt.X('Variable:N',title=None),xOffset='Model:N',y=alt.Y(metric+':Q',title=metric),color='Model:N',tooltip=['Variable','Model',metric]).properties(height=280),width='stretch')
+    st.caption('MAE and RMSE are in USD millions; R2 is unitless. LSTM beats Ridge on 12 of 15 metrics, but Persistence wins on CapEx and D&A.')
+    st.subheader('Standardized test loss')
+    loss = pd.read_csv(research_dir / 'final_test_loss.csv')
+    st.dataframe(loss,hide_index=True,width='stretch')
+    st.caption('Lower is better. Persistence has the lowest standardized test loss; LSTM is not universally superior.')
+    st.subheader('Hypothetical LBO return evaluation')
+    st.caption('Fixed 10x entry, 3x debt, 10x exit. Reference returns use realized financial inputs, not actual acquisition returns. Independent of sidebar settings.')
+    errors = pd.read_csv(research_dir / 'final_lbo_errors.csv')
+    st.dataframe(errors,hide_index=True,width='stretch')
+    st.caption('LSTM has lower return errors on the 99 common valid scenarios. Ridge has lower errors on its own pairwise-valid subset; those subsets differ.')
+    st.dataframe(pd.read_csv(research_dir / 'final_lbo_coverage.csv'),hide_index=True,width='stretch')
+    st.subheader('Financial distress classification')
+    st.dataframe(pd.read_csv(research_dir / 'final_lbo_distress.csv'),hide_index=True,width='stretch')
+    st.caption('Rejected cases are excluded from classification metrics. LSTM has lower distress recall than both benchmarks.')
     st.subheader('Expanded universe valuation coverage')
-    st.caption('Fixed expanded benchmark · 312 eligible companies · 10x entry · 3x debt · 2 years. Includes the original screened candidates; independent of sidebar settings.')
-    cards([('Ridge Coverage','89.10%'),('LSTM Coverage','23.08%')])
-    expanded_coverage=pd.DataFrame({'Outcome':['Valid','Rejected','Distress'],'Ridge':[278,1,33],'LSTM':[72,29,211]})
-    bars(expanded_coverage.melt(id_vars='Outcome',var_name='Model',value_name='Count'),'Outcome','Count','Model',['Valid','Rejected','Distress'])
-    st.dataframe(pd.DataFrame({'Universe':['Original screened','Expanded eligible'],'Companies':[132,312],'Ridge valid':[129,278],'LSTM valid':[30,72]}),hide_index=True,width='stretch')
-    st.caption('Coverage measures acceptance by the implemented checks, not valuation accuracy. These are recorded benchmark results, not live recalculations.')
+    coverage = pd.read_csv(research_dir / 'universe_valuation_coverage.csv')
+    st.dataframe(coverage,hide_index=True,width='stretch')
+    st.altair_chart(alt.Chart(coverage).mark_bar().encode(x=alt.X('Universe:N',axis=alt.Axis(labelAngle=0),title=None),xOffset='Model:N',y=alt.Y('Coverage_Pct:Q',title='Coverage (%)',scale=alt.Scale(domain=[0,100])),color='Model:N',tooltip=['Universe','Model','Valid','Companies','Coverage_Pct']).properties(height=280),width='stretch')
+    st.caption('Coverage measures acceptance by financial checks, not accuracy. The expanded universe includes training and validation companies.')
     with st.expander('Methodology and research limitations'):
-        st.markdown('''- Historical financial data, not live market data.
-- LSTM includes macroeconomic features; Ridge uses financial features only. Architectural comparisons are therefore limited.
-- LSTM valuation coverage is limited; the causes require further investigation.
-- Financial distress refers to the hypothetical acquisition, not the actual company.
-- Financing, taxation and exit assumptions are simplified.
-- Historical validation errors and projected returns do not guarantee future performance.''')
+        st.markdown("""- 1,174 training samples, 236 validation samples and 272 independent company-held-out test samples.
+- Both residual models use eight quarters of five financial and four macroeconomic features, with annual revenue scaling. Persistence repeats the latest annual financials.
+- Ridge alpha 500 (SVD); residual LSTM V2 has 57,354 trainable parameters.
+- Training input histories end in December 2023. Later macroeconomic inputs can cause extrapolation failures, particularly for Ridge. No macroeconomic inputs are replaced or clipped.
+- Historical financial data are not live market data. Listing status and industry suitability are not verified.
+- Financial distress refers to the hypothetical acquisition, not the actual company. Financing, taxation and exit assumptions are simplified.
+- Forecasts and hypothetical returns do not guarantee future performance.""")
 
 st.caption('All financial amounts in USD millions unless otherwise stated.')
-
