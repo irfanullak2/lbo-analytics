@@ -1,0 +1,5 @@
+Model,Scenarios,Valid,Distress,Rejected,Coverage_Pct
+Actual Financials,272,173,99,0,63.60294117647059
+Persistence,272,151,121,0,55.51470588235294
+Residual Ridge,272,179,74,19,65.80882352941177
+Residual LSTM V2,272,197,55,20,72.42647058823529

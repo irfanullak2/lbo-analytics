@@ -1,3 +1,8 @@
+
+# ==========================================
+# LBO Analytics - Final Git exclusions
+# ==========================================
+
 # Virtual environments
 .venv/
 .venv_test/
@@ -10,6 +15,8 @@ __pycache__/
 *.pyo
 *.pyd
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Operating system files
 .DS_Store
@@ -28,43 +35,77 @@ desktop.ini
 .env.*
 !.env.example
 .streamlit/secrets.toml
+*.pem
+*.key
 
-# Backup application files
+# Backup applications
+app_*backup*.py
 app_original.py
-app_v1.py
-app_v3_backup.py
-app_advanced.py
-app_final_polished.py
-app_upgraded.py
-app_two_decimals.py
-app_refined_format.py
-
-# Backup financial engines
-src/lbo_engine_original.py
-src/lbo_engine_v2.py
+app_experiment*.py
 
 # Temporary files
 *.log
 *.tmp
 *.bak
+conversion_code.txt
+notebook_code.txt
+requirements_local.txt
 
-# Build files
+# Build artifacts
 build/
 dist/
 *.egg-info/
 
-# Original financial datasets
+# Original and intermediate financial datasets
 /Data/raw/simfin/
+/Data/raw/companies/
+/Data/raw/companies_corrected/
 
-# Training artifacts
-/Data/processed/*.pt
-/Data/processed/tensor_tickers.csv
+# Include cleaned company and macroeconomic data
+!/Data/raw/companies_clean/
+!/Data/raw/macro/
 
-# Legacy benchmark model
-/models/ridge_lbo_model.joblib
+# Exclude processed research artifacts by default
+/Data/processed/*
+!/Data/processed/experiment/
 
-# Research notebook
+/Data/processed/experiment/*
+
+# Required dashboard datasets
+!/Data/processed/experiment/screened_lbo_candidates.csv
+!/Data/processed/experiment/categorized_universe.csv
+!/Data/processed/experiment/rejected_companies.csv
+
+# Required research results
+!/Data/processed/experiment/final_test_metrics.csv
+!/Data/processed/experiment/final_test_loss.csv
+!/Data/processed/experiment/final_lbo_errors.csv
+!/Data/processed/experiment/final_lbo_coverage.csv
+!/Data/processed/experiment/final_lbo_distress.csv
+!/Data/processed/experiment/universe_valuation_coverage.csv
+
+# Experimental model checkpoints
+/models/*.pt
+/models/*.joblib
+/models/experiment/*
+
+# Final trained models
+!/models/experiment/final/
+/models/experiment/final/*
+!/models/experiment/final/lstm_residual_v2.pt
+!/models/experiment/final/ridge_residual_stable.joblib
+
+# Private company uploads
+/uploads/
+/uploaded_data/
+/Data/uploads/
+/Data/raw/uploads/
+
+# Local archives
+/archive/
+/backups/
+
+# Local experimental research artifacts
 /src/lbo_financial_modeling.ipynb
-
-# Local dependency backup
-requirements_local.txt
+/src/train_lstm_huber.py
+/src/train_lstm_small.py
