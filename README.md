@@ -213,15 +213,7 @@ Open http://localhost:8501. The required licensed runtime data and trained model
 
 Planned public deployment: GitHub and Streamlit Community Cloud, entry point `app.py`, compatible Python 3.13 environment. Public deployment remains subject to data and model permissions, Linux dependency testing and upload security review. Local execution has been demonstrated; cloud execution has not yet been verified.
 
-## 15. Data attribution and permissions
-
-- [SimFin](https://www.simfin.com/) — historical corporate financial statements.
-- [FRED](https://fred.stlouisfed.org/) — FEDFUNDS, BAA10Y, CPIAUCSL and INDPRO; underlying series providers may impose additional conditions.
-- University-provided materials — applicable institutional and original-provider terms must be respected.
-
-Data and model redistribution permissions must be documented before public release. The repository's source-code permissions do not automatically extend to third-party data or trained model artifacts. No endorsement by data providers is implied.
-
-## 16. Research limitations and future work
+## 15. Research limitations and future work
 
 - Historical observations are not live financial information; company histories can be stale.
 - The independent experiment tests unseen companies, not unseen time periods; macroeconomic regime shifts may impair inference.
